@@ -12,8 +12,12 @@ _Avoid_: Person, Mitarbeiter, Worker, Account, Benutzer
 Die Berechtigungsstufe eines Users: Admin, Manager oder Member. Jeder User hat genau eine.
 _Avoid_: Rolle, Gruppe, Rechte, Worker (statt Member)
 
+**Invited**:
+Der Zustand eines angelegten Users, der seinen Einladungslink noch nicht genutzt und kein Passwort gesetzt hat. Er wird angezeigt, nicht gespeichert.
+_Avoid_: Eingeladen als eigener Datensatz, pending, ausstehend
+
 **Deactivated**:
-Der Zustand eines Users, der sich nicht mehr anmelden kann und dessen Daten in Reports erhalten bleiben. Ein Admin kann ihn reaktivieren.
+Der Zustand eines Users, der sich nicht mehr anmelden kann und dessen Daten in Reports erhalten bleiben. Ein Admin kann ihn reaktivieren, einen Member auch ein Manager.
 _Avoid_: Archived (gilt für Customers, Projects, Tasks), gesperrt, gelöscht
 
 **Assignment**:
