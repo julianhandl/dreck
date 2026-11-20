@@ -20,6 +20,18 @@ _Avoid_: Eingeladen als eigener Datensatz, pending, ausstehend
 Der Zustand eines Users, der sich nicht mehr anmelden kann und dessen Daten in Reports erhalten bleiben. Ein Admin kann ihn reaktivieren, einen Member auch ein Manager.
 _Avoid_: Archived (gilt für Customers, Projects, Tasks), gesperrt, gelöscht
 
+**Setup-Link**:
+Der Link im Log des Containers, über den man das erste Login anlegt. Nur der neueste gilt; jeder Start schreibt einen neuen.
+_Avoid_: Setup-Token, Installationslink
+
+**Einladungslink**:
+Der einmalige Link, den ein Admin oder Manager beim Anlegen eines Users bekommt und selbst weitergibt. Gilt 7 Tage.
+_Avoid_: Einladung per Mail, Invite-Token
+
+**Reset-Link**:
+Der einmalige Link, über den ein User ein neues Passwort setzt. Ein Admin, für Members auch ein Manager, erzeugt ihn im Team-Tab (7 Tage gültig), ein Admin fordert ihn mit „Passwort vergessen?“ für den Log an (1 h gültig).
+_Avoid_: Recovery-Link, Passwort-Mail
+
 **Assignment**:
 Die Zuordnung eines Members zu einem Project, das er sieht und auf das er bucht. Ein Admin oder Manager gibt einem Member entweder alle Projects frei oder nur ausgewählte.
 _Avoid_: Zuweisung, Mitgliedschaft, Project Member, Freigabe

@@ -30,13 +30,14 @@ Eine umsetzbare Feature-Spec `.specs/team.md` (Detailgrad wie `.specs/estimates.
 - [Hourly Rate pro User](issues/06-hourly-rate-per-user.md): nur pro Project, Tabelle User × (Project + Tasks) in „Edit project“, einklappbar statt Schalter; Vorrang User×Task → Task → User im Project → Project; Änderungen über den bestehenden Übernehmen-Dialog; Team-Tab ohne Rates.
 - [Budget pro User](issues/07-budget-per-user.md): User-Budget nur in Stunden pro User × Project, unabhängig vom Budget des Projects, eigener Schalter „Jeden Monat neu“ pro Project; zählt alle eigenen Stunden; Member sieht sein eigenes immer; der Server rechnet künftig jeden Budget-Verbrauch; Hinweis auf der Zeitseite, nicht im Report.
 - [Settings-Tab „Team“](issues/08-team-settings-tab.md): eine Seite, User-Liste oben im festen Spaltenraster mit aufklappbaren Zeilen, „Was Members sehen“ mit Mock-Vorschau unten; Role, Assignment und Schalter erst mit „Speichern“; Link bleibt in der Zeile bis zum Verlassen; neuer Status Invited; Manager reaktiviert Members; archivierte Projects ausgeblendet; herabgestufte Members bekommen „Alle Projects“.
+- [Setup- und Recovery-Seite](issues/09-setup-recovery-page.md): eine Dialog-Karte mit drei Schritten: Startweg als Radio-Karten mit README-Befehl, Log öffnen mit Beispiel, Link in die Adresszeile (Mock-Browser, kein Einfügefeld); Setup ohne Name, ein Passwortfeld mit „anzeigen“; Log nur Englisch ohne E-Mail; `DRECK_PUBLIC_URL`; Setup-Link ohne Ablauf, nur der neueste gilt; Routen `/setup`, `/invite`, `/reset`.
 - [Rechnungen im Team](issues/10-invoices-team.md): kein Filter und kein Name des Users im Import; Positionen trennen weiter nach Rate; neue Option „Rates zusammenfassen“, die gemischte Gruppen als centgenaue Pauschale mit Stunden im Text ausgibt und nur erscheint, wenn sie die Vorschau ändert.
 
 ## Not yet specified
 
 - Persönliche Einstellungen pro User (Sprache, Zeitzone) vs. Instanz-Settings; dort auch eigene API-Tokens verwalten und Passwort ändern. Eine Zeitzone pro User berührt „aktueller Monat“ bei User-Budgets (K9 in [Budget pro User](issues/07-budget-per-user.md))
 - Backup/Restore mit Usern und Passwort-Hashes
-- Seed, Docs, Screenshots und e2e-Strategie für den Team-Fall; README-Quickstart und `docs/self-hosting.md` ohne Secret neu schreiben, Release Notes zu den Breaking Changes (Login, Bearer-Secret)
+- Seed, Docs, Screenshots und e2e-Strategie für den Team-Fall; README-Quickstart und `docs/self-hosting.md` ohne Secret neu schreiben (mit Startweg für Docker Desktop und `DRECK_PUBLIC_URL`, siehe [Setup- und Recovery-Seite](issues/09-setup-recovery-page.md)), Release Notes zu den Breaking Changes (Login, Bearer-Secret)
 
 ## Out of scope
 
