@@ -35,9 +35,7 @@ Eine umsetzbare Feature-Spec `.specs/team.md` (Detailgrad wie `.specs/estimates.
 
 ## Not yet specified
 
-- Persönliche Einstellungen pro User (Sprache, Zeitzone) vs. Instanz-Settings; dort auch eigene API-Tokens verwalten und Passwort ändern. Eine Zeitzone pro User berührt „aktueller Monat“ bei User-Budgets (K9 in [Budget pro User](issues/07-budget-per-user.md))
-- Backup/Restore mit Usern und Passwort-Hashes
-- Seed, Docs, Screenshots und e2e-Strategie für den Team-Fall; README-Quickstart und `docs/self-hosting.md` ohne Secret neu schreiben (mit Startweg für Docker Desktop und `DRECK_PUBLIC_URL`, siehe [Setup- und Recovery-Seite](issues/09-setup-recovery-page.md)), Release Notes zu den Breaking Changes (Login, Bearer-Secret)
+<!-- leer: der restliche Fog ist in die Tickets „Persönliche Einstellungen pro User“, „Backup und Restore im Team“ und „Seed, Docs und e2e im Team“ übergegangen -->
 
 ## Out of scope
 
