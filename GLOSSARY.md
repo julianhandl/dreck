@@ -32,6 +32,10 @@ _Avoid_: Einladung per Mail, Invite-Token
 Der einmalige Link, über den ein User ein neues Passwort setzt. Ein Admin, für Members auch ein Manager, erzeugt ihn im Team-Tab (7 Tage gültig), ein Admin fordert ihn mit „Passwort vergessen?“ für den Log an (1 h gültig).
 _Avoid_: Recovery-Link, Passwort-Mail
 
+**API-Token**:
+Ein persönlicher Schlüssel, mit dem ein Skript im Namen eines Users auf die API zugreift, mit genau dessen Rechten. Der User legt ihn selbst an und widerruft ihn; er läuft nicht ab.
+_Avoid_: Bearer-Secret, Instance Secret, Access Key, Passwort
+
 **Assignment**:
 Die Zuordnung eines Members zu einem Project, das er sieht und auf das er bucht. Ein Admin oder Manager gibt einem Member entweder alle Projects frei oder nur ausgewählte.
 _Avoid_: Zuweisung, Mitgliedschaft, Project Member, Freigabe
