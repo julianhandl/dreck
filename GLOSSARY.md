@@ -1,8 +1,24 @@
 # Dreck
 
-Einfache, selbst gehostete Zeiterfassung für Einzelunternehmer: Arbeitszeit und Ausgaben auf Projects buchen, je Project und Customer auswerten und als Rechnung abrechnen.
+Einfache, selbst gehostete Zeiterfassung für Einzelunternehmer und kleine Teams: Arbeitszeit und Ausgaben auf Projects buchen, je Project und Customer auswerten und als Rechnung abrechnen.
 
 ## Language
+
+**User**:
+Eine Person, die sich an der Instanz anmeldet. Jede Person, für die Zeit erfasst wird, ist ein User; eine Instanz gehört genau einem Team.
+_Avoid_: Person, Mitarbeiter, Worker, Account, Benutzer
+
+**Role**:
+Die Berechtigungsstufe eines Users: Admin, Manager oder Member. Jeder User hat genau eine.
+_Avoid_: Rolle, Gruppe, Rechte, Worker (statt Member)
+
+**Deactivated**:
+Der Zustand eines Users, der sich nicht mehr anmelden kann und dessen Daten in Reports erhalten bleiben. Ein Admin kann ihn reaktivieren.
+_Avoid_: Archived (gilt für Customers, Projects, Tasks), gesperrt, gelöscht
+
+**Assignment**:
+Die Zuordnung eines Members zu einem Project, das er sieht und auf das er bucht. Ein Admin oder Manager gibt einem Member entweder alle Projects frei oder nur ausgewählte.
+_Avoid_: Zuweisung, Mitgliedschaft, Project Member, Freigabe
 
 **Customer**:
 Die Person oder Organisation, für die gearbeitet wird. Interne Arbeit läuft über einen eigenen Customer wie „Intern".
@@ -21,15 +37,15 @@ Ein Task, den ein neues Project beim Anlegen übernimmt (Name und Billable, kein
 _Avoid_: Standard-Task, Vorlage, globaler Task
 
 **Time Entry**:
-Gearbeitete Zeit für ein Project an einem Kalendertag: Datum und Dauer, optional mit Task und Beschreibung, ohne Uhrzeiten. Solange er läuft, wächst seine Dauer; es läuft höchstens einer gleichzeitig. Er trägt die Hourly Rate, die beim Anlegen an seinem Task oder Project galt.
+Gearbeitete Zeit genau eines Users für ein Project an einem Kalendertag: Datum und Dauer, optional mit Task und Beschreibung, ohne Uhrzeiten. Der User bleibt fest. Solange er läuft, wächst seine Dauer; pro User läuft höchstens einer gleichzeitig. Er trägt die Hourly Rate, die beim Anlegen an seinem Task oder Project galt.
 _Avoid_: Buchung, Timesheet, Log, Timer-Eintrag
 
 **Timer**:
-Der laufende Time Entry. Ein Timer setzt einen Time Entry von heute fort oder legt einen neuen an; ein neuer Timer stoppt den laufenden.
+Der laufende Time Entry eines Users. Ein Timer setzt einen Time Entry von heute fort oder legt einen neuen an; ein neuer Timer stoppt den laufenden desselben Users. Andere User können einen Timer weder starten noch ändern.
 _Avoid_: Stoppuhr, laufende Buchung
 
 **Ausgabe**:
-Ein für genau ein Project ausgegebener Betrag mit Datum und Beschreibung. Eine Ausgabe ist entweder billable (wird an den Customer weiterverrechnet) oder eigene Kosten. Im Code, in der API und in der englischen UI: Expense.
+Ein von genau einem User für genau ein Project ausgegebener Betrag mit Datum und Beschreibung. Eine Ausgabe ist entweder billable (wird an den Customer weiterverrechnet) oder eigene Kosten. Im Code, in der API und in der englischen UI: Expense.
 _Avoid_: Expense (im deutschen Text), Kosten, Spesen, Auslage
 
 **Billable**:
@@ -41,7 +57,7 @@ Die pro Instanz einstellbare Taktung, auf die jeder Time Entry für Reports einz
 _Avoid_: Taktung, Abrundung, Intervall
 
 **Hourly Rate**:
-Der Geldwert einer Arbeitsstunde. Ein neues Project übernimmt ihn von seinem Customer, ein neuer Time Entry von seinem Task, falls der eine eigene hat, sonst von seinem Project. Ändert er sich an Customer oder Project, entscheidet der User, ob bestehende Time Entries ihn übernehmen; von Hand korrigierte bleiben dabei unberührt, außer er überschreibt sie ausdrücklich.
+Der Geldwert einer Arbeitsstunde. Ein neues Project übernimmt ihn von seinem Customer. Ein Project kann für einzelne User eine eigene Hourly Rate festlegen, für das ganze Project oder für einzelne Tasks. Ein neuer Time Entry nimmt die Rate seines Users für seinen Task, sonst die eigene Rate des Tasks, sonst die Rate seines Users im Project, sonst die des Projects. Ändert sie sich, entscheidet der User, ob bestehende Time Entries sie übernehmen; von Hand korrigierte bleiben dabei unberührt, außer er überschreibt sie ausdrücklich.
 _Avoid_: Stundensatz, Tarif, Preis
 
 **Default Hourly Rate**:
@@ -49,8 +65,12 @@ Die Hourly Rate, die ein neuer Customer beim Anlegen übernimmt. Spätere Änder
 _Avoid_: Standardsatz, globaler Satz
 
 **Budget**:
-Die geplante Obergrenze eines Projects, entweder in Stunden oder als Betrag, für die ganze Laufzeit oder je Kalendermonat. Sein Verbrauch wird wie im Report berechnet; ein überschrittenes Budget sperrt nichts.
+Die geplante Obergrenze eines Projects, entweder in Stunden oder als Betrag, für die ganze Laufzeit oder je Kalendermonat. Sein Verbrauch wird wie im Report berechnet; ein überschrittenes Budget sperrt nichts. Für einzelne User gibt es zusätzlich ein User-Budget.
 _Avoid_: Kontingent, Limit, Rahmen, Estimate (das ist ein Angebot)
+
+**User-Budget**:
+Die geplante Obergrenze in Stunden für die Time Entries eines Users in einem Project, für die ganze Laufzeit oder je Kalendermonat. Es ist unabhängig vom Budget des Projects, ein Project kann User-Budgets ohne eigenes Budget haben. Der User sieht sein eigenes User-Budget immer; ein überschrittenes sperrt nichts.
+_Avoid_: Kontingent, Stundenkontingent, Limit
 
 **Report**:
 Die Auswertung von Stunden, Beträgen und Ausgaben für einen Zeitraum, gegliedert nach Customer und Project.
