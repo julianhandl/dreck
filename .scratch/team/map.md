@@ -33,6 +33,7 @@ Eine umsetzbare Feature-Spec `.specs/team.md` (Detailgrad wie `.specs/estimates.
 - [Setup- und Recovery-Seite](issues/09-setup-recovery-page.md): eine Dialog-Karte mit drei Schritten: Startweg als Radio-Karten mit README-Befehl, Log öffnen mit Beispiel, Link in die Adresszeile (Mock-Browser, kein Einfügefeld); Setup ohne Name, ein Passwortfeld mit „anzeigen“; Log nur Englisch ohne E-Mail; `DRECK_PUBLIC_URL`; Setup-Link ohne Ablauf, nur der neueste gilt; Routen `/setup`, `/invite`, `/reset`.
 - [Rechnungen im Team](issues/10-invoices-team.md): kein Filter und kein Name des Users im Import; Positionen trennen weiter nach Rate; neue Option „Rates zusammenfassen“, die gemischte Gruppen als centgenaue Pauschale mit Stunden im Text ausgibt und nur erscheint, wenn sie die Vorschau ändert.
 - [Persönliche Einstellungen pro User](issues/11-personal-settings.md): Sprache pro User mit „Wie die Instanz“ als Default, Dokumente und CSV immer in der Sprache der Instanz; Zeitzone nur instanzweit; Seite „Mein Konto“ (`/account`) für alle Roles mit Profil, Passwort, API-Tokens und Abmelden, Link über den Namen in der Navigation; API-Tokens ohne Ablauf mit den Rechten des Users, ein Reset-Link löscht sie mit.
+- [Backup und Restore im Team](issues/12-backup-restore-team.md): Backup bleibt unveränderte Vollkopie mit Hashes und Sessions, Schutz per Doku-Hinweis; keine Restore-Erkennung, Stand des Backups gilt; Pre-Team-Backup läuft einfach durch die Migration; CronJob nutzt den persönlichen Admin-Token; `backup-before-*.db` neu mit `0600`.
 
 ## Not yet specified
 

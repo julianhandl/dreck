@@ -3,7 +3,6 @@
 Label: wayfinder:grilling
 Type: grilling
 Status: open
-Blocked by: 12
 Parent: [Team-Setup](../map.md)
 
 ## Question
@@ -20,3 +19,8 @@ Was braucht die Umsetzung an Seed, Tests und Dokumentation, damit `.specs/team.m
 
 - Neue Seite „Mein Konto“ (`/account`) mit Profil, Passwort, API-Tokens, Abmelden; Logout zieht aus Settings „Allgemein“ dorthin: Screenshot und Docs nachziehen.
 - e2e mindestens: Sprache pro User umstellen, während Rechnung und CSV in der Sprache der Instanz bleiben; E-Mail ändern verlangt das Passwort; Passwortwechsel beendet andere Sessions; Token anlegen, nutzen, widerrufen; Reset-Link löscht Tokens; Member sieht Settings nicht.
+
+## Vorgaben aus [Backup und Restore im Team](12-backup-restore-team.md)
+
+- Doku: Hinweis „Backup enthält Hashes“ (README, `docs/self-hosting.md`), Satz zum Restore-Stand, CronJob mit `Bearer dreck_…` und Service-Admin-Empfehlung.
+- Tests: Restore eines Pre-Team-Backups ergibt Platzhalter-Admin und Setup-Link; `backup-before-*.db` hat Rechte `0600`; Backup-Download mit Admin-Token ok, mit deaktiviertem Admin `403`.
