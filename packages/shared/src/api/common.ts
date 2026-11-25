@@ -28,6 +28,7 @@ export const DateRangeFilterSchema = z.object({
   to: DateSchema.optional(),
   projectId: z.coerce.number().int().positive().optional(),
   customerId: z.coerce.number().int().positive().optional(),
+  userId: z.coerce.number().int().positive().optional(),
 });
 
 export type DateRangeFilter = z.infer<typeof DateRangeFilterSchema>;

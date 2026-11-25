@@ -1,11 +1,11 @@
 import type { Project } from '@dreck/shared/api/projects';
 import type { Report } from '@dreck/shared/api/reports';
-import type { BudgetSums } from '@dreck/shared/budget';
 import { type QueryState, useQuery } from '@/api/useQuery';
 import { useToday } from '@/clock/useNow';
 import { periodRange } from '@/format/calendar';
+import type { ReportSums } from './budget-display';
 
-const NONE: Map<number, BudgetSums> = new Map();
+const NONE: Map<number, ReportSums> = new Map();
 
 /**
  * Sums per Project of the current month (in the time zone of the instance) for monthly
@@ -14,7 +14,7 @@ const NONE: Map<number, BudgetSums> = new Map();
 export function useMonthlySums(
   projects: Project[],
   projectId?: number,
-): QueryState<Map<number, BudgetSums>> {
+): QueryState<Map<number, ReportSums>> {
   const today = useToday();
   const needed = projects.some((p) => p.budget?.monthly);
   const state = useQuery<Report>('/reports', { ...periodRange('month', today), projectId }, needed);

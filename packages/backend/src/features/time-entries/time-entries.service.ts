@@ -2,6 +2,12 @@ import type { Actor } from '@dreck/shared/access';
 import { taskRateMinor } from '@dreck/shared/api/tasks';
 import { asc, desc, eq } from 'drizzle-orm';
 import type { Db } from '@/db/db';
+import {
+  requireBookableProject,
+  requireEditableEntry,
+  resolveUserFilter,
+} from '@/features/access/project-access';
+import { requireCan } from '@/features/access/require-can';
 import { type EntryFilter, entryFilter } from '@/features/entry-filter';
 import { requireProject } from '@/features/projects/projects.service';
 import { requireTask } from '@/features/tasks/tasks.service';
@@ -25,12 +31,16 @@ type TimeEntryChanges = {
   hourlyRateMinor?: number;
 };
 
-/** Time Entries by `date` descending, within a day in the order they were created. */
-export function listTimeEntries(db: Db, filter: EntryFilter): TimeEntry[] {
+/**
+ * Time Entries by `date` descending, within a day in the order they were created. Members get
+ * their own only; a foreign `userId` is `403`.
+ */
+export function listTimeEntries(db: Db, actor: Actor, filter: EntryFilter): TimeEntry[] {
+  const userId = resolveUserFilter(db, actor, filter.userId);
   return db
     .select()
     .from(timeEntries)
-    .where(entryFilter(db, timeEntries, filter))
+    .where(entryFilter(db, timeEntries, { ...filter, userId }))
     .orderBy(desc(timeEntries.date), asc(timeEntries.id))
     .all();
 }
@@ -51,6 +61,7 @@ export function entryRate(
 
 /** Creates a stopped Time Entry with the Hourly Rate of its Task or Project. */
 export function createTimeEntry(db: Db, actor: Actor, input: TimeEntryInput): TimeEntry {
+  requireBookableProject(db, actor.id, input.projectId);
   return db
     .insert(timeEntries)
     .values({
@@ -69,11 +80,20 @@ export function createTimeEntry(db: Db, actor: Actor, input: TimeEntryInput): Ti
  * entry as corrected. On a running entry the duration sets the displayed total and restarts the
  * running part now.
  */
-export function updateTimeEntry(db: Db, id: number, input: TimeEntryChanges): TimeEntry {
+export function updateTimeEntry(
+  db: Db,
+  actor: Actor,
+  id: number,
+  input: TimeEntryChanges,
+): TimeEntry {
   return db.transaction((tx) => {
-    const current = tx.select().from(timeEntries).where(eq(timeEntries.id, id)).get();
-    if (!current) throw new ApiError('not_found', 'Time entry not found');
+    const current = requireTimeEntry(tx, id);
+    requireEditableEntry(tx, actor, current);
     requireNotInvoiced(current);
+    if (input.hourlyRateMinor !== undefined) requireCan(tx, actor, 'catalog.write');
+    if (input.projectId !== undefined && input.projectId !== current.projectId) {
+      requireBookableProject(tx, current.userId, input.projectId);
+    }
 
     const changes: Partial<TimeEntry> = { ...input };
     if (input.description !== undefined) changes.description = input.description || null;
@@ -103,10 +123,10 @@ export function updateTimeEntry(db: Db, id: number, input: TimeEntryChanges): Ti
 }
 
 /** Deletes a Time Entry; `409 invoiced` while it is part of an Invoice. */
-export function deleteTimeEntry(db: Db, id: number): void {
+export function deleteTimeEntry(db: Db, actor: Actor, id: number): void {
   db.transaction((tx) => {
-    const entry = tx.select().from(timeEntries).where(eq(timeEntries.id, id)).get();
-    if (!entry) throw new ApiError('not_found', 'Time entry not found');
+    const entry = requireTimeEntry(tx, id);
+    requireEditableEntry(tx, actor, entry);
     requireNotInvoiced(entry);
     tx.delete(timeEntries).where(eq(timeEntries.id, id)).run();
   });
@@ -117,4 +137,10 @@ export function requireNotInvoiced(entry: { invoiceItemId: number | null }): voi
   if (entry.invoiceItemId !== null) {
     throw new ApiError('invoiced', 'The entry is part of an invoice and cannot change');
   }
+}
+
+function requireTimeEntry(db: Db, id: number): TimeEntry {
+  const entry = db.select().from(timeEntries).where(eq(timeEntries.id, id)).get();
+  if (!entry) throw new ApiError('not_found', 'Time entry not found');
+  return entry;
 }

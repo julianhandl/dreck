@@ -7,6 +7,7 @@ const DurationSchema = z.number().int().min(0).openapi({ example: 5400 });
 export const TimeEntrySchema = z
   .object({
     id: z.number().int(),
+    userId: z.number().int().openapi({ description: 'Owner of the Time Entry' }),
     projectId: z.number().int(),
     taskId: z.number().int().nullable(),
     date: DateSchema,
@@ -15,8 +16,11 @@ export const TimeEntrySchema = z
     }),
     runningSince: z.iso.datetime().nullable().openapi({ description: 'UTC, set while it runs' }),
     description: z.string().nullable(),
-    hourlyRateMinor: RateSchema,
-    hourlyRateOverridden: z.boolean().openapi({ description: 'Hourly Rate corrected by hand' }),
+    hourlyRateMinor: RateSchema.optional().openapi({ description: 'Missing without `money.see`' }),
+    hourlyRateOverridden: z
+      .boolean()
+      .optional()
+      .openapi({ description: 'Hourly Rate corrected by hand; missing without `money.see`' }),
     invoiceItemId: InvoiceItemIdSchema,
   })
   .openapi('TimeEntry');

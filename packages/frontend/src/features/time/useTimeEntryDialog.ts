@@ -4,6 +4,7 @@ import { type KeyboardEvent, type RefObject, useRef, useState } from 'react';
 import { api } from '@/api/api-client';
 import type { Catalog } from '@/catalog/useCatalog';
 import { elapsedSeconds } from '@/clock/useNow';
+import { useSession } from '@/features/session/useSession';
 import { formatDuration, parseDuration } from '@/format/duration';
 import { formatAmountInput, parseAmount } from '@/format/money';
 import { type Submit, useSubmit } from '@/forms/useSubmit';
@@ -11,6 +12,7 @@ import { useI18n } from '@/i18n/useI18n';
 import { useSettings } from '@/settings/useSettings';
 import type { SelectOption } from '@/ui/Select';
 import type { NewTimer } from './forgotten/useForgottenTimer';
+import { type RateAccess, rateAccess } from './rate-access';
 
 const MAX_SECONDS = 24 * 3600;
 
@@ -75,6 +77,8 @@ export type TimeEntryDialog = {
   handleRateChange: (value: string) => void;
   /** The folded Hourly Rate section is open. */
   rateOpen: boolean;
+  /** Hourly Rate section of an existing entry; `null` for a new one. */
+  rateAccess: RateAccess | null;
   handleRateToggle: (open: boolean) => void;
 };
 
@@ -99,7 +103,11 @@ export function useTimeEntryDialog(options: DialogOptions): TimeEntryDialog {
   const [description, setDescription] = useState(entry?.description ?? '');
   const [date, setDate] = useState(entry?.date ?? options.date);
   const [duration, setDuration] = useState(initialDuration);
-  const [rate, setRate] = useState(() => (entry ? rateText(entry.hourlyRateMinor) : ''));
+  const { can } = useSession();
+  const access = entry ? rateAccess(entry, can('catalog.write')) : null;
+  const [rate, setRate] = useState(() =>
+    entry?.hourlyRateMinor === undefined ? '' : rateText(entry.hourlyRateMinor),
+  );
   // Edited by hand: the rate no longer follows the Project and is sent as a correction
   const [rateEdited, setRateEdited] = useState(false);
   const [rateOpen, setRateOpen] = useState(false);
@@ -115,7 +123,7 @@ export function useTimeEntryDialog(options: DialogOptions): TimeEntryDialog {
     if (command === 'delete') return {};
     const errors: Record<string, string> = {};
     if (projectId === null) errors.projectId = messages.time.errors.projectRequired;
-    if (entry && parseAmount(rate, currency) === null)
+    if (access?.editable && parseAmount(rate, currency) === null)
       errors.hourlyRateMinor = messages.expenses.errors.amount;
     if (duration.trim() === '') {
       if (!startsTimer && !entry?.runningSince)
@@ -201,7 +209,7 @@ export function useTimeEntryDialog(options: DialogOptions): TimeEntryDialog {
   // Preview of the move: the entry takes over the rate of the new Project or Task
   function previewRate(nextProjectId: number, nextTaskId: number | null): void {
     const next = catalog.project(nextProjectId);
-    if (!entry || rateEdited || !next) return;
+    if (!access?.editable || rateEdited || !next) return;
     const task = next.tasks.find((t) => t.id === nextTaskId);
     setRate(rateText(taskRateMinor(task, next)));
   }
@@ -214,6 +222,7 @@ export function useTimeEntryDialog(options: DialogOptions): TimeEntryDialog {
     date,
     duration,
     rate,
+    rateAccess: access,
     startsTimer,
     stopsHint,
     suggestions,

@@ -9,7 +9,7 @@ import {
 import { createRoute, type OpenAPIHono, z } from '@hono/zod-openapi';
 import { and, eq, isNotNull, isNull } from 'drizzle-orm';
 import type { Db } from '@/db/db';
-import { emailEquals } from '@/features/users/users.service';
+import { emailEquals } from '@/features/users/email';
 import { users } from '@/features/users/users.table';
 import { ApiError } from '@/http/api-error';
 import { type AppEnv, createRouter } from '@/http/router';

@@ -85,6 +85,7 @@ export function TimePage(): ReactElement {
                                 now={page.now}
                                 roundingMinutes={page.roundingMinutes}
                                 startable={page.isStartable(entry)}
+                                locked={page.isLocked(entry)}
                                 pending={page.timer.pending}
                                 onStart={() => page.handleTimer({ start: entry })}
                                 onStop={() => page.handleTimer({ stop: entry })}

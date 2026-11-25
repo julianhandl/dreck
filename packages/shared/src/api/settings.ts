@@ -33,6 +33,11 @@ export const SettingsSchema = z
     defaultEstimateNotes: OptionalTextSchema.openapi({
       description: 'Text below the items of new estimates, e.g. terms and validity',
     }),
+    membersSeeAmounts: z.boolean().openapi({ description: 'Members see amounts and Hourly Rates' }),
+    membersSeeBudget: z.boolean().openapi({ description: 'Members see the Budget of Projects' }),
+    membersSeeProjectReport: z
+      .boolean()
+      .openapi({ description: 'Members see all Time Entries of a Project in the Report' }),
     defaultTasks: DefaultTaskListSchema.openapi({
       description: 'Tasks a new Project copies, sorted by name; PATCH replaces the list',
     }),

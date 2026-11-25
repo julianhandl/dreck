@@ -11,11 +11,13 @@ export type Catalog = {
   projects: Project[];
   customerOf: (project: Project) => Customer | undefined;
   project: (id: number) => Project | undefined;
+  /** The Project is locked for the user: own Time Entries and Expenses there are read-only (E40). */
+  isLocked: (projectId: number) => boolean;
   /** Task by id, from any Project. */
   task: (id: number | null) => Task | undefined;
   /** Every Customer with its Projects, Archived included. */
   groups: CustomerGroup[];
-  /** Projects that can be picked: neither they nor their Customer are Archived. */
+  /** Projects that can be picked: neither they nor their Customer are Archived, none is locked (E40). */
   selectable: CustomerGroup[];
 };
 
@@ -41,7 +43,10 @@ export function buildCatalog(customers: Customer[], projects: Project[]): Catalo
   }));
   const selectable = groups
     .filter((group) => !group.customer.archived)
-    .map((group) => ({ ...group, projects: group.projects.filter((p) => !p.archived) }))
+    .map((group) => ({
+      ...group,
+      projects: group.projects.filter((p) => !p.archived && !p.locked),
+    }))
     .filter((group) => group.projects.length > 0);
 
   return {
@@ -49,6 +54,7 @@ export function buildCatalog(customers: Customer[], projects: Project[]): Catalo
     projects,
     customerOf: (project) => customerById.get(project.customerId),
     project: (id) => projectById.get(id),
+    isLocked: (id) => projectById.get(id)?.locked === true,
     task: (id) => (id === null ? undefined : taskById.get(id)),
     groups,
     selectable,

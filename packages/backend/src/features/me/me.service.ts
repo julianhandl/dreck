@@ -3,7 +3,7 @@ import { and, count, eq, ne } from 'drizzle-orm';
 import type { Db } from '@/db/db';
 import { emailTaken } from '@/features/auth/links';
 import { hashPassword, verifyPassword } from '@/features/auth/passwords';
-import { emailEquals } from '@/features/users/users.service';
+import { emailEquals } from '@/features/users/email';
 import { users } from '@/features/users/users.table';
 import { ApiError, fieldError } from '@/http/api-error';
 

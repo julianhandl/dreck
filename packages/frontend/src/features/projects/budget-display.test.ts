@@ -25,6 +25,12 @@ describe('budgetView', () => {
     expect(budgetView({ ...hours, monthly: true }, sums(1800), sums(3600))?.usage.used).toBe(3600);
   });
 
+  test('T-FE-RPT-01 sums without amount still give hours Budgets', () => {
+    const hours = { type: 'hours', seconds: 3600, monthly: false } as const;
+    const noAmount = { roundedSeconds: 1800, billableExpensesMinor: 0 };
+    expect(budgetView(hours, noAmount, undefined)?.usage.used).toBe(1800);
+  });
+
   test('missing sums count as zero', () => {
     const hours = { type: 'hours', seconds: 3600, monthly: false } as const;
     expect(budgetView(hours, undefined, undefined)?.usage.used).toBe(0);

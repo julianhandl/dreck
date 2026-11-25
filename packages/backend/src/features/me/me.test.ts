@@ -205,5 +205,8 @@ describe('API tokens', () => {
     expect((await withToken(secret)).status).toBe(401);
   });
 
-  test.todo('T-ME-09 Member-Token auf /invoices → 404 (Rechte folgen in Etappe 3)');
+  test('T-ME-09 a token has the rights of its user: Member token on /invoices → 404', async () => {
+    const { secret } = await createToken();
+    expect((await withToken(secret, '/invoices')).status).toBe(404);
+  });
 });

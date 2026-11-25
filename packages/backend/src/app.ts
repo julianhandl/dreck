@@ -17,6 +17,7 @@ import { createReportsRouter } from '@/features/reports/reports.routes';
 import { createSettingsRouter } from '@/features/settings/settings.routes';
 import { createTimeEntriesRouter } from '@/features/time-entries/time-entries.routes';
 import { createTimerRouter } from '@/features/time-entries/timer/timer.routes';
+import { createUsersRouter } from '@/features/users/users.routes';
 import { handleError } from '@/http/error-handler';
 import { createRouter } from '@/http/router';
 
@@ -61,6 +62,7 @@ export function createApp({
 
   api.route('/auth', createAuthRouter(db, throttles, { publicUrl, port, log }));
   api.route('/me', createMeRouter(db));
+  api.route('/users', createUsersRouter(db));
   api.route('/settings', createSettingsRouter(db));
   api.route('/customers', createCustomersRouter(db));
   api.route('/projects', createProjectsRouter(db));

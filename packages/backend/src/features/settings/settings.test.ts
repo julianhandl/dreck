@@ -21,7 +21,6 @@ describe('settings', () => {
       defaultTaxBasisPoints: 0,
       defaultInvoiceNotes: null,
       defaultEstimateNotes: null,
-      // Not in the API schema yet (Etappe 1, later step); the row leaks through for now
       membersSeeAmounts: false,
       membersSeeBudget: false,
       membersSeeProjectReport: false,

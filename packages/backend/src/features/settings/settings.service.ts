@@ -1,3 +1,4 @@
+import type { MemberFlags } from '@dreck/shared/access';
 import type { Settings as SettingsResponse } from '@dreck/shared/api/settings';
 import type { DefaultTask } from '@dreck/shared/api/tasks';
 import { eq } from 'drizzle-orm';
@@ -24,6 +25,16 @@ export function getSettings(db: Db): Settings {
   if (!row) throw new Error('Settings row is missing, migrations did not run');
   const { id: _, ...rest } = row;
   return rest;
+}
+
+/** The Member switches of Settings „Team“, input of `can()`. */
+export function memberFlags(db: Db): MemberFlags {
+  const { membersSeeAmounts, membersSeeBudget, membersSeeProjectReport } = getSettings(db);
+  return {
+    seeAmounts: membersSeeAmounts,
+    seeBudget: membersSeeBudget,
+    seeProjectReport: membersSeeProjectReport,
+  };
 }
 
 /** The settings with the Default Tasks, as the API returns them. */

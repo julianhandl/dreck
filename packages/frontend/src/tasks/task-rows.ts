@@ -93,7 +93,7 @@ export function taskInputs(
 
 /** Project and Tasks as far as they decide the rate of a Time Entry. */
 export type RateSource = {
-  hourlyRateMinor: number;
+  hourlyRateMinor?: number;
   tasks: { id?: number; hourlyRateMinor?: number | null }[];
 };
 

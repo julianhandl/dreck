@@ -5,6 +5,7 @@ import {
 } from '@dreck/shared/api/invoices';
 import { createRoute, type OpenAPIHono, z } from '@hono/zod-openapi';
 import type { Db } from '@/db/db';
+import { requireDocumentsAccess } from '@/features/access/require-documents';
 import { type AppEnv, createRouter } from '@/http/router';
 import { error, IdParamsSchema, json, jsonBody } from '@/http/schemas';
 import { createInvoice, deleteInvoice, listInvoices, updateInvoice } from './invoices.service';
@@ -61,6 +62,7 @@ const deleteRoute = createRoute({
 
 export function createInvoicesRouter(db: Db): OpenAPIHono<AppEnv> {
   const router = createRouter();
+  router.use(requireDocumentsAccess(db));
   router.openapi(listRoute, (c) => c.json(listInvoices(db), 200));
   router.openapi(createInvoiceRoute, (c) => c.json(createInvoice(db, c.req.valid('json')), 201));
   router.openapi(updateRoute, (c) =>

@@ -2,7 +2,9 @@ import { Tabs } from '@base-ui/react/tabs';
 import type { ReactElement, ReactNode } from 'react';
 import { Link } from 'react-router';
 import { withQuery } from '@/api/api-client';
+import { NotFoundPage } from '@/app/NotFoundPage';
 import { elapsedSeconds } from '@/clock/useNow';
+import { useSession } from '@/features/session/useSession';
 import { ALL_TIME } from '@/format/calendar';
 import { formatDate } from '@/format/date';
 import { formatDuration } from '@/format/duration';
@@ -36,11 +38,15 @@ export function ProjectDetailPage(): ReactElement {
   const { language, messages } = useI18n();
   const { currency } = useSettings();
   const { projectId, data } = useProjectDetail();
+  const { can } = useSession();
+  const showEntryRate = can('money.see');
   const budgetText = useBudgetText();
   const t = messages.projectDetail;
   const money = (minor: number): string => formatMoney(minor, currency, language);
   const hours = (value: number): string => formatDuration(Math.round(value * 3600));
   const csv = withQuery('/api/v1/reports', { ...ALL_TIME, projectId, format: 'csv' });
+
+  if (data.status === 'ready' && data.data === null) return <NotFoundPage />;
 
   return (
     <Page
@@ -53,7 +59,7 @@ export function ProjectDetailPage(): ReactElement {
     >
       <QueryView state={data}>
         {(detail) => {
-          if (!detail) return <p>{messages.errors.not_found}</p>;
+          if (!detail) return null;
           const { project, customer, totals, entries, expenses, budget } = detail;
           const text = budget && budgetText(budget);
           const expensesTotal = totals.billableExpensesMinor + totals.ownExpensesMinor;
@@ -66,20 +72,29 @@ export function ProjectDetailPage(): ReactElement {
                     <h1 className="font-semibold text-temp-page-title leading-tight">
                       {project.name}
                     </h1>
-                    <Pill>
-                      {money(project.hourlyRateMinor)} {messages.common.perHour}
-                    </Pill>
+                    {project.hourlyRateMinor !== undefined && (
+                      <Pill>
+                        {money(project.hourlyRateMinor)} {messages.common.perHour}
+                      </Pill>
+                    )}
                     {project.archived && <Pill>{messages.common.archived}</Pill>}
                   </div>
+                  {project.locked && (
+                    <p className="mt-1 text-temp-ink-muted">{messages.projects.locked}</p>
+                  )}
                 </div>
                 <div className="ml-auto flex flex-wrap gap-3">
-                  <Button as={Link} to={`/invoices/new?projectId=${project.id}`}>
-                    {messages.common.invoice}
-                  </Button>
-                  <Button as={Link} to={`/projects/${project.id}/edit`}>
-                    <PencilIcon />
-                    {t.edit}
-                  </Button>
+                  {can('documents.access') && (
+                    <Button as={Link} to={`/invoices/new?projectId=${project.id}`}>
+                      {messages.common.invoice}
+                    </Button>
+                  )}
+                  {can('catalog.write') && (
+                    <Button as={Link} to={`/projects/${project.id}/edit`}>
+                      <PencilIcon />
+                      {t.edit}
+                    </Button>
+                  )}
                 </div>
               </div>
 
@@ -127,11 +142,17 @@ export function ProjectDetailPage(): ReactElement {
                   value={formatDuration(totals.seconds)}
                   rows={[[t.rounded, formatDuration(totals.roundedSeconds)]]}
                 />
-                <StatCard
-                  title={t.timeAmount}
-                  value={money(totals.amountMinor)}
-                  rows={[[t.rate, money(project.hourlyRateMinor)]]}
-                />
+                {totals.amountMinor !== undefined && (
+                  <StatCard
+                    title={t.timeAmount}
+                    value={money(totals.amountMinor)}
+                    rows={
+                      project.hourlyRateMinor === undefined
+                        ? []
+                        : [[t.rate, money(project.hourlyRateMinor)]]
+                    }
+                  />
+                )}
                 <StatCard
                   title={t.expenses}
                   value={money(expensesTotal)}
@@ -140,11 +161,13 @@ export function ProjectDetailPage(): ReactElement {
                     [t.ownExpenses, money(totals.ownExpensesMinor)],
                   ]}
                 />
-                <StatCard
-                  title={t.toInvoice}
-                  value={money(totals.amountMinor + totals.billableExpensesMinor)}
-                  rows={[]}
-                />
+                {totals.amountMinor !== undefined && (
+                  <StatCard
+                    title={t.toInvoice}
+                    value={money(totals.amountMinor + totals.billableExpensesMinor)}
+                    rows={[]}
+                  />
+                )}
               </div>
 
               {budget && text && (
@@ -185,9 +208,10 @@ export function ProjectDetailPage(): ReactElement {
                       messages.common.date,
                       t.task,
                       messages.common.description,
-                      t.rate,
+                      ...(showEntryRate ? [t.rate] : []),
                       messages.common.hours,
                     ]}
+                    numeric={showEntryRate ? 2 : 1}
                     empty={entries.length === 0 ? t.noTimeEntries : null}
                     total={formatDuration(
                       entries.reduce((s, e) => s + elapsedSeconds(e, detail.now), 0),
@@ -203,7 +227,11 @@ export function ProjectDetailPage(): ReactElement {
                           {project.tasks.find((task) => task.id === e.taskId)?.name}
                         </td>
                         <td className="px-4 py-4">{e.description}</td>
-                        <td className={NUM}>{money(e.hourlyRateMinor)}</td>
+                        {showEntryRate && (
+                          <td className={NUM}>
+                            {e.hourlyRateMinor !== undefined && money(e.hourlyRateMinor)}
+                          </td>
+                        )}
                         <td className={NUM}>{formatDuration(elapsedSeconds(e, detail.now))}</td>
                       </tr>
                     ))}
@@ -217,6 +245,7 @@ export function ProjectDetailPage(): ReactElement {
                       messages.common.billable,
                       t.amount,
                     ]}
+                    numeric={2}
                     empty={expenses.length === 0 ? t.noExpenses : null}
                     total={money(expensesTotal)}
                     totalLabel={messages.common.total}
@@ -245,8 +274,9 @@ export function ProjectDetailPage(): ReactElement {
 }
 
 type DataTableProps = {
-  /** Column headings; the last two are right-aligned numbers. */
+  /** Column headings; the last `numeric` ones are right-aligned numbers. */
   head: string[];
+  numeric: number;
   /** Text instead of the table when there are no rows. */
   empty: string | null;
   /** Sum in the last column. */
@@ -256,7 +286,14 @@ type DataTableProps = {
   children: ReactNode;
 };
 
-function DataTable({ head, empty, total, totalLabel, children }: DataTableProps): ReactElement {
+function DataTable({
+  head,
+  numeric,
+  empty,
+  total,
+  totalLabel,
+  children,
+}: DataTableProps): ReactElement {
   if (empty)
     return (
       <p className="rounded-temp-card bg-temp-band px-6 py-10 text-center text-temp-ink-muted">
@@ -272,7 +309,7 @@ function DataTable({ head, empty, total, totalLabel, children }: DataTableProps)
               <th
                 key={label}
                 scope="col"
-                className={`${TH} ${i >= head.length - 2 ? 'text-right' : 'text-left'}`}
+                className={`${TH} ${i >= head.length - numeric ? 'text-right' : 'text-left'}`}
               >
                 {label}
               </th>

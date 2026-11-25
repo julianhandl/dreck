@@ -1,5 +1,5 @@
 import type { ReactElement } from 'react';
-import { BrowserRouter, Route, Routes } from 'react-router';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router';
 import { AccountPage } from '@/features/account/AccountPage';
 import { EstimateDetailPage } from '@/features/estimates/EstimateDetailPage';
 import { EstimateFormPage } from '@/features/estimates/EstimateFormPage';
@@ -26,6 +26,7 @@ import { I18nProvider } from '@/i18n/I18nProvider';
 import { SettingsProvider } from '@/settings/SettingsProvider';
 import { AppLayout } from './layout/AppLayout';
 import { NotFoundPage } from './NotFoundPage';
+import { RequirePermission } from './RequirePermission';
 
 /**
  * Root of the SPA: public link pages (browser language, no auth), otherwise session,
@@ -68,23 +69,48 @@ function ProtectedApp(): ReactElement {
               <Route index element={<TimePage />} />
               <Route path="expenses" element={<ExpensesPage />} />
               <Route path="projects" element={<ProjectsPage />} />
-              <Route path="projects/new" element={<ProjectFormPage />} />
               <Route path="projects/:projectId" element={<ProjectDetailPage />} />
-              <Route path="projects/:projectId/edit" element={<ProjectFormPage />} />
-              <Route path="projects/customers/new" element={<CustomerFormPage />} />
-              <Route path="projects/customers/:customerId/edit" element={<CustomerFormPage />} />
+              <Route element={<RequirePermission permission="catalog.write" />}>
+                <Route path="projects/new" element={<ProjectFormPage />} />
+                <Route path="projects/:projectId/edit" element={<ProjectFormPage />} />
+                <Route path="projects/customers/new" element={<CustomerFormPage />} />
+                <Route path="projects/customers/:customerId/edit" element={<CustomerFormPage />} />
+              </Route>
               <Route path="reports" element={<ReportsPage />} />
-              <Route path="estimates" element={<EstimatesPage />} />
-              <Route path="estimates/new" element={<NewEstimatePage />} />
-              <Route path="estimates/:estimateId" element={<EstimateDetailPage />} />
-              <Route path="estimates/:estimateId/edit" element={<EstimateFormPage />} />
-              <Route path="invoices" element={<InvoicesPage />} />
-              <Route path="invoices/new" element={<NewInvoicePage />} />
-              <Route path="invoices/:invoiceId" element={<InvoiceDetailPage />} />
-              <Route path="invoices/:invoiceId/edit" element={<InvoiceFormPage />} />
+              <Route element={<RequirePermission permission="documents.access" />}>
+                <Route path="estimates" element={<EstimatesPage />} />
+                <Route path="estimates/new" element={<NewEstimatePage />} />
+                <Route path="estimates/:estimateId" element={<EstimateDetailPage />} />
+                <Route path="estimates/:estimateId/edit" element={<EstimateFormPage />} />
+                <Route path="invoices" element={<InvoicesPage />} />
+                <Route path="invoices/new" element={<NewInvoicePage />} />
+                <Route path="invoices/:invoiceId" element={<InvoiceDetailPage />} />
+                <Route path="invoices/:invoiceId/edit" element={<InvoiceFormPage />} />
+              </Route>
               <Route path="account" element={<AccountPage />} />
-              <Route path="settings" element={<SettingsPage />} />
-              <Route path="settings/tasks" element={<DefaultTasksPage />} />
+              <Route
+                path="settings"
+                element={
+                  <RequirePermission
+                    permission="settings.write"
+                    fallback={
+                      <RequirePermission permission="defaultTasks.write">
+                        <Navigate to="/settings/tasks" replace />
+                      </RequirePermission>
+                    }
+                  >
+                    <SettingsPage />
+                  </RequirePermission>
+                }
+              />
+              <Route
+                path="settings/tasks"
+                element={
+                  <RequirePermission permission="defaultTasks.write">
+                    <DefaultTasksPage />
+                  </RequirePermission>
+                }
+              />
               <Route path="*" element={<NotFoundPage />} />
             </Route>
           </Routes>

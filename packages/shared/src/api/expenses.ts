@@ -13,6 +13,7 @@ export type CreateExpense = z.infer<typeof CreateExpenseSchema>;
 
 export const ExpenseSchema = CreateExpenseSchema.extend({
   id: z.number().int(),
+  userId: z.number().int().openapi({ description: 'Owner of the Expense' }),
   invoiceItemId: InvoiceItemIdSchema,
 }).openapi('Expense');
 

@@ -8,8 +8,12 @@ export const CustomerSchema = z
   .object({
     id: z.number().int(),
     name: z.string(),
-    hourlyRateMinor: RateSchema,
-    address: z.string().nullable().openapi({ description: 'Postal address for invoices' }),
+    hourlyRateMinor: RateSchema.optional().openapi({ description: 'Absent for Members' }),
+    address: z
+      .string()
+      .nullable()
+      .optional()
+      .openapi({ description: 'Postal address for invoices. Absent for Members' }),
     archived: z.boolean(),
   })
   .openapi('Customer');

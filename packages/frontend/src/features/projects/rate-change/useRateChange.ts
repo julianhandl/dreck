@@ -87,7 +87,7 @@ export function useRateChange({
     summary: {
       count: affected.length,
       seconds: affected.reduce((sum, e) => sum + e.durationSeconds, 0),
-      oldMinor: amount((e) => e.hourlyRateMinor),
+      oldMinor: amount((e) => e.hourlyRateMinor ?? 0),
       newMinor: amount(rateOf),
       overriddenCount: inScope.filter((e) => e.hourlyRateOverridden).length,
     },

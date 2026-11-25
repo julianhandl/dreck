@@ -1,6 +1,8 @@
+import type { Actor } from '@dreck/shared/access';
 import { amountMinor, roundSeconds } from '@dreck/shared/report';
-import { asc, eq } from 'drizzle-orm';
+import { and, asc, eq, inArray, or, type SQL } from 'drizzle-orm';
 import type { Db } from '@/db/db';
+import { accessibleProjectIds } from '@/features/access/project-access';
 import { customers } from '@/features/customers/customers.table';
 import { entryFilter } from '@/features/entry-filter';
 import { expenses } from '@/features/expenses/expenses.table';
@@ -9,7 +11,13 @@ import { getSettings, type Settings } from '@/features/settings/settings.service
 import { tasks } from '@/features/tasks/tasks.table';
 import { timeEntries } from '@/features/time-entries/time-entries.table';
 
-export type ReportFilter = { from: string; to: string; customerId?: number; projectId?: number };
+export type ReportFilter = {
+  from: string;
+  to: string;
+  customerId?: number;
+  projectId?: number;
+  userId?: number;
+};
 
 type Named = { id: number; name: string; archived: boolean };
 
@@ -36,7 +44,8 @@ export type ReportLine = {
 type Sums = {
   seconds: number;
   roundedSeconds: number;
-  amountMinor: number;
+  /** Absent in the API response without `money.see`. */
+  amountMinor?: number;
   /** Rounded seconds of non-billable Tasks, part of `roundedSeconds`. */
   nonBillableSeconds: number;
   billableExpensesMinor: number;
@@ -52,8 +61,24 @@ export type Report = ReportFilter &
     customers: CustomerReport[];
   };
 
-/** Time Entries and Expenses of the period (Archived included), sorted by date. */
-export function loadReportLines(db: Db, filter: ReportFilter, settings: Settings): ReportLine[] {
+/**
+ * Time Entries and Expenses of the period (Archived included), sorted by date. For a Member the
+ * Expenses are always his own and foreign Time Entries only come from Projects he has access to
+ * (T-MX-39, T-LCK-04); `filter.userId` narrows both.
+ */
+export function loadReportLines(
+  db: Db,
+  filter: ReportFilter,
+  settings: Settings,
+  viewer?: Actor,
+): ReportLine[] {
+  const member = viewer?.role === 'member' ? viewer : undefined;
+  const accessible = member ? accessibleProjectIds(db, member) : 'all';
+  const timeScope: SQL | undefined =
+    member && accessible !== 'all'
+      ? or(eq(timeEntries.userId, member.id), inArray(timeEntries.projectId, [...accessible]))
+      : undefined;
+  const expenseScope: SQL | undefined = member ? eq(expenses.userId, member.id) : undefined;
   const nowSeconds = Math.floor(Date.now() / 1000);
   const customer = { id: customers.id, name: customers.name, archived: customers.archived };
   const project = { id: projects.id, name: projects.name, archived: projects.archived };
@@ -64,7 +89,7 @@ export function loadReportLines(db: Db, filter: ReportFilter, settings: Settings
     .innerJoin(projects, eq(timeEntries.projectId, projects.id))
     .innerJoin(customers, eq(projects.customerId, customers.id))
     .leftJoin(tasks, eq(timeEntries.taskId, tasks.id))
-    .where(entryFilter(db, timeEntries, filter))
+    .where(and(entryFilter(db, timeEntries, filter), timeScope))
     .orderBy(asc(timeEntries.date), asc(timeEntries.id))
     .all()
     .map(({ entry, task, ...rest }): ReportLine => {
@@ -91,7 +116,7 @@ export function loadReportLines(db: Db, filter: ReportFilter, settings: Settings
     .from(expenses)
     .innerJoin(projects, eq(expenses.projectId, projects.id))
     .innerJoin(customers, eq(projects.customerId, customers.id))
-    .where(entryFilter(db, expenses, filter))
+    .where(and(entryFilter(db, expenses, filter), expenseScope))
     .orderBy(asc(expenses.date), asc(expenses.id))
     .all()
     .map(
@@ -114,12 +139,12 @@ export function loadReportLines(db: Db, filter: ReportFilter, settings: Settings
 }
 
 /** Sums per Customer and below per Project, sorted by name. */
-export function buildReport(db: Db, filter: ReportFilter): Report {
+export function buildReport(db: Db, filter: ReportFilter, viewer?: Actor): Report {
   const settings = getSettings(db);
   const totals = zeroSums();
   const byCustomer = new Map<number, CustomerReport & { byProject: Map<number, ProjectReport> }>();
 
-  for (const line of loadReportLines(db, filter, settings)) {
+  for (const line of loadReportLines(db, filter, settings, viewer)) {
     let customer = byCustomer.get(line.customer.id);
     if (!customer) {
       customer = { ...line.customer, ...zeroSums(), projects: [], byProject: new Map() };
@@ -160,7 +185,7 @@ function add(sums: Sums, line: ReportLine): void {
   if (line.type === 'timeEntry') {
     sums.seconds += line.seconds;
     sums.roundedSeconds += line.roundedSeconds;
-    sums.amountMinor += line.amountMinor;
+    sums.amountMinor = (sums.amountMinor ?? 0) + line.amountMinor;
     if (!line.billable) sums.nonBillableSeconds += line.roundedSeconds;
   } else if (line.billable) {
     sums.billableExpensesMinor += line.amountMinor;

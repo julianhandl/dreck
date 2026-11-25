@@ -29,6 +29,10 @@ describe('useLinkPage', () => {
       email: t.errorEmail,
     });
     expect(validateLinkForm('reset', { password: 'x'.repeat(15) }, t)).toEqual({});
+    expect(validateLinkForm('invite', { password: 'x'.repeat(15) }, t)).toEqual({});
+    expect(validateLinkForm('invite', { password: 'x'.repeat(14) }, t)).toEqual({
+      password: t.errorShort,
+    });
   });
 
   test('T-H-03 password shorter than 15 or longer than 256 is a field error', () => {

@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { suggestName } from './users.service';
+import { suggestName } from './email';
 
 test('T-NAME-01 suggestName', () => {
   expect(suggestName('julia.beispiel@x')).toBe('Julia Beispiel');

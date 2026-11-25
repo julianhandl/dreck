@@ -1,5 +1,6 @@
 import type { ReactElement } from 'react';
 import { Link, useNavigate } from 'react-router';
+import { useSession } from '@/features/session/useSession';
 import { formatDuration } from '@/format/duration';
 import { formatMoney } from '@/format/money';
 import { FormStatus } from '@/forms/FormStatus';
@@ -30,6 +31,12 @@ export function ProjectsPage(): ReactElement {
   const { currency } = useSettings();
   const navigate = useNavigate();
   const page = useProjectsPage();
+  const { can } = useSession();
+  const canWrite = can('catalog.write');
+  const showRate = canWrite;
+  const showAmount = can('money.see');
+  const canInvoice = can('documents.access');
+  const columns = 5 + Number(showRate) + Number(showAmount);
   const budgetText = useBudgetText();
   const t = messages.projects;
   const money = (minor: number): string => formatMoney(minor, currency, language);
@@ -38,14 +45,18 @@ export function ProjectsPage(): ReactElement {
     <Page
       toolbar={
         <>
-          <Button as={Link} to="/projects/new" variant="primary">
-            <PlusIcon />
-            {t.newProject}
-          </Button>
-          <Button as={Link} to="/projects/customers/new">
-            <PlusIcon />
-            {t.newCustomer}
-          </Button>
+          {canWrite && (
+            <>
+              <Button as={Link} to="/projects/new" variant="primary">
+                <PlusIcon />
+                {t.newProject}
+              </Button>
+              <Button as={Link} to="/projects/customers/new">
+                <PlusIcon />
+                {t.newCustomer}
+              </Button>
+            </>
+          )}
           <SearchField
             label={t.search}
             value={page.search}
@@ -93,15 +104,19 @@ export function ProjectsPage(): ReactElement {
                       <th scope="col" className="px-4 py-3 font-normal">
                         {t.columns.project}
                       </th>
-                      <th scope="col" className={`${NUM} font-normal`}>
-                        {t.columns.rate}
-                      </th>
+                      {showRate && (
+                        <th scope="col" className={`${NUM} font-normal`}>
+                          {t.columns.rate}
+                        </th>
+                      )}
                       <th scope="col" className={`${NUM} font-normal`}>
                         {t.columns.hours}
                       </th>
-                      <th scope="col" className={`${NUM} font-normal`}>
-                        {t.columns.amount}
-                      </th>
+                      {showAmount && (
+                        <th scope="col" className={`${NUM} font-normal`}>
+                          {t.columns.amount}
+                        </th>
+                      )}
                       <th scope="col" className={`${NUM} font-normal`}>
                         {t.columns.billableExpenses}
                       </th>
@@ -118,16 +133,20 @@ export function ProjectsPage(): ReactElement {
                       <tr className="border-temp-divider border-b bg-temp-band">
                         <th
                           scope="rowgroup"
-                          colSpan={7}
+                          colSpan={columns + 1}
                           className="px-4 py-3 text-left font-normal"
                         >
                           <span className="flex items-center gap-3">
-                            <Link
-                              to={`/projects/customers/${customer.id}/edit`}
-                              className="underline underline-offset-2"
-                            >
-                              {customer.name}
-                            </Link>
+                            {canWrite ? (
+                              <Link
+                                to={`/projects/customers/${customer.id}/edit`}
+                                className="underline underline-offset-2"
+                              >
+                                {customer.name}
+                              </Link>
+                            ) : (
+                              customer.name
+                            )}
                             {customer.archived && <Pill>{messages.common.archived}</Pill>}
                           </span>
                         </th>
@@ -136,15 +155,16 @@ export function ProjectsPage(): ReactElement {
                         const sums = page.sums(project.id);
                         const budget = page.budget(project);
                         const text = budget && budgetText(budget);
-                        const actions = [
+                        const invoiceAction = {
+                          label: messages.common.invoice,
+                          onSelect: () => navigate(`/invoices/new?projectId=${project.id}`),
+                        };
+                        const writeActions = [
                           {
                             label: messages.common.edit,
                             onSelect: () => navigate(`/projects/${project.id}/edit`),
                           },
-                          {
-                            label: messages.common.invoice,
-                            onSelect: () => navigate(`/invoices/new?projectId=${project.id}`),
-                          },
+                          ...(canInvoice ? [invoiceAction] : []),
                           project.archived
                             ? {
                                 label: messages.common.restore,
@@ -162,6 +182,7 @@ export function ProjectsPage(): ReactElement {
                             onSelect: () => page.action.handleSubmit({ kind: 'delete', project }),
                           },
                         ];
+                        const actions = canWrite ? writeActions : [];
                         return (
                           <tr key={project.id} className="border-temp-divider border-b">
                             <th scope="row" className="px-4 py-4 text-left">
@@ -179,6 +200,11 @@ export function ProjectsPage(): ReactElement {
                                 </Link>
                                 {project.archived && <Pill>{messages.common.archived}</Pill>}
                               </span>
+                              {project.locked && (
+                                <p className="mt-1 pl-6 font-normal text-temp-ink-muted text-sm">
+                                  {t.locked}
+                                </p>
+                              )}
                               {budget && text && (
                                 <div className="mt-2 max-w-72 pl-6 font-normal">
                                   <BudgetBar
@@ -192,17 +218,28 @@ export function ProjectsPage(): ReactElement {
                                 </div>
                               )}
                             </th>
-                            <td className={NUM}>{money(project.hourlyRateMinor)}</td>
+                            {showRate && (
+                              <td className={NUM}>
+                                {project.hourlyRateMinor !== undefined &&
+                                  money(project.hourlyRateMinor)}
+                              </td>
+                            )}
                             <td className={NUM}>{formatDuration(sums?.roundedSeconds ?? 0)}</td>
-                            <td className={NUM}>{money(sums?.amountMinor ?? 0)}</td>
+                            {showAmount && (
+                              <td className={NUM}>
+                                {sums?.amountMinor !== undefined && money(sums.amountMinor)}
+                              </td>
+                            )}
                             <td className={NUM}>{money(sums?.billableExpensesMinor ?? 0)}</td>
                             <td className={NUM}>{money(sums?.ownExpensesMinor ?? 0)}</td>
                             <td className="px-4 py-3 text-right">
-                              <ActionsMenu
-                                label={messages.common.actions}
-                                ariaLabel={messages.common.actionsFor(project.name)}
-                                actions={actions}
-                              />
+                              {actions.length > 0 && !project.locked && (
+                                <ActionsMenu
+                                  label={messages.common.actions}
+                                  ariaLabel={messages.common.actionsFor(project.name)}
+                                  actions={actions}
+                                />
+                              )}
                             </td>
                           </tr>
                         );

@@ -1,4 +1,4 @@
-import { type APIRequestContext, expect } from '@playwright/test';
+import { type APIRequestContext, expect, type PlaywrightWorkerArgs } from '@playwright/test';
 
 const API = '/api/v1';
 
@@ -108,4 +108,54 @@ export async function listTimeEntries(request: APIRequestContext): Promise<
   const response = await request.get(`${API}/time-entries`);
   expect(response.ok()).toBe(true);
   return response.json();
+}
+
+type Playwright = PlaywrightWorkerArgs['playwright'];
+
+/** What the tests give for a new user; Members see all Projects unless `projectIds` is set. */
+type NewUser = {
+  name: string;
+  email: string;
+  password: string;
+  role: 'admin' | 'manager' | 'member';
+  projectIds?: number[];
+};
+
+/** A user that accepted the invitation: signed in through `request`, which keeps the session. */
+export type SignedInUser = { id: number; request: APIRequestContext };
+
+/**
+ * Creates a user as the Admin (`admin`), redeems the invite link with `password` and returns the
+ * user with a signed-in request context. Dispose the context when done.
+ */
+export async function inviteUser(
+  admin: APIRequestContext,
+  playwright: Playwright,
+  baseURL: string,
+  { password, ...input }: NewUser,
+): Promise<SignedInUser> {
+  const created = await send<{ user: Created; link: { token: string } }>(admin, 'post', '/users', {
+    ...input,
+    ...(input.projectIds && { allProjects: false }),
+  });
+  const request = await playwright.request.newContext({ baseURL });
+  const redeemed = await request.post(`${API}/auth/links/${created.link.token}`, {
+    data: { purpose: 'invite', password },
+  });
+  expect(redeemed.ok(), await redeemed.text()).toBe(true);
+  return { id: created.user.id, request };
+}
+
+/** Changes a user as the Admin, e.g. `{ projectIds: [] }` to take away Projects. */
+export function updateUser(
+  admin: APIRequestContext,
+  userId: number,
+  changes: { allProjects?: boolean; projectIds?: number[] },
+): Promise<Created> {
+  return send(admin, 'patch', `/users/${userId}`, changes);
+}
+
+/** Request context of the Admin (the state `auth.setup.ts` saved), for tests of other roles. */
+export function adminRequest(playwright: Playwright, baseURL: string): Promise<APIRequestContext> {
+  return playwright.request.newContext({ baseURL, storageState: 'e2e/.auth/admin.json' });
 }

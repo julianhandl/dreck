@@ -51,3 +51,16 @@ export async function resetPasswordViaLog(
 
 /** Label of the password field; the required marker is part of the label text. */
 export const PASSWORD = /^Passwort \*$/;
+
+/**
+ * Scope that contains the screens of the main navigation: on a phone they are a list in a
+ * popover behind the menu button (opened here), on a desktop the navigation bar.
+ */
+export async function openNav(page: Page): Promise<Page | Locator> {
+  const menu = page.getByRole('button', { name: /^Menü:/ });
+  if (await menu.isVisible()) {
+    await menu.click();
+    return page;
+  }
+  return page.getByRole('navigation', { name: 'Hauptnavigation' });
+}

@@ -44,6 +44,7 @@ const updateRoute = createRoute({
   responses: {
     200: json(ExpenseSchema, 'The changed expense'),
     400: error('Invalid input'),
+    403: error('Locked Project'),
     404: error('not_found'),
   },
 });
@@ -58,15 +59,17 @@ const deleteRoute = createRoute({
 
 export function createExpensesRouter(db: Db): OpenAPIHono<AppEnv> {
   const router = createRouter();
-  router.openapi(listRoute, (c) => c.json(listExpenses(db, c.req.valid('query')), 200));
+  router.openapi(listRoute, (c) =>
+    c.json(listExpenses(db, c.get('actor'), c.req.valid('query')), 200),
+  );
   router.openapi(createExpenseRoute, (c) =>
     c.json(createExpense(db, c.get('actor'), c.req.valid('json')), 201),
   );
   router.openapi(updateRoute, (c) =>
-    c.json(updateExpense(db, c.req.valid('param').id, c.req.valid('json')), 200),
+    c.json(updateExpense(db, c.get('actor'), c.req.valid('param').id, c.req.valid('json')), 200),
   );
   router.openapi(deleteRoute, (c) => {
-    deleteExpense(db, c.req.valid('param').id);
+    deleteExpense(db, c.get('actor'), c.req.valid('param').id);
     return c.body(null, 204);
   });
   return router;

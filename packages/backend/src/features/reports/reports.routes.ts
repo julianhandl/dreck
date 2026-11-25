@@ -1,7 +1,10 @@
+import { can } from '@dreck/shared/access';
 import { ReportQuerySchema, ReportSchema } from '@dreck/shared/api/reports';
 import { createRoute, type OpenAPIHono, z } from '@hono/zod-openapi';
 import type { Db } from '@/db/db';
-import { getSettings } from '@/features/settings/settings.service';
+import { redactReport } from '@/features/access/redact';
+import { getSettings, memberFlags } from '@/features/settings/settings.service';
+import { ApiError } from '@/http/api-error';
 import { type AppEnv, createRouter } from '@/http/router';
 import { error } from '@/http/schemas';
 import { reportCsv } from './csv/report-csv';
@@ -26,18 +29,33 @@ const reportRoute = createRoute({
       description: 'The report',
     },
     400: error('Invalid filter'),
+    403: error('Members without `report.allUsers`: `userId` of another user'),
   },
 });
 
 export function createReportsRouter(db: Db): OpenAPIHono<AppEnv> {
   const router = createRouter();
   router.openapi(reportRoute, (c) => {
-    const { format, ...filter } = c.req.valid('query');
+    const actor = c.get('actor');
+    const flags = memberFlags(db);
+    const { format, ...query } = c.req.valid('query');
+    const allUsers = can(actor, flags, 'report.allUsers');
+    if (!allUsers && query.userId !== undefined && query.userId !== actor.id) {
+      throw new ApiError('forbidden', 'Not allowed for your role');
+    }
+    const filter = allUsers ? query : { ...query, userId: actor.id };
     const wantsCsv = format === 'csv' || (!format && c.req.header('accept') === 'text/csv');
-    if (!wantsCsv) return c.json(buildReport(db, filter), 200);
+    if (!wantsCsv) return c.json(redactReport(buildReport(db, filter, actor), actor, flags), 200);
 
     const settings = getSettings(db);
-    return c.body(reportCsv(loadReportLines(db, filter, settings), settings), 200, {
+    const lines = loadReportLines(db, filter, settings, actor);
+    // Stopgap until the CSV rules of E59 (Etappe 4): no rates and amounts of time without `money.see`
+    const shown = can(actor, flags, 'money.see')
+      ? lines
+      : lines.map((l) =>
+          l.type === 'timeEntry' ? { ...l, hourlyRateMinor: null, amountMinor: 0 } : l,
+        );
+    return c.body(reportCsv(shown, settings), 200, {
       'Content-Type': 'text/csv; charset=utf-8',
       'Content-Disposition': `attachment; filename="dreck-report_${filter.from}_${filter.to}.csv"`,
     });

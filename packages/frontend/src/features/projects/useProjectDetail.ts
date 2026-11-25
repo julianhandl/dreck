@@ -39,16 +39,21 @@ export function useProjectDetail(): { projectId: number; data: QueryState<Projec
   const project =
     catalogState.status === 'ready' ? catalogState.data.project(projectId) : undefined;
   const monthly = useMonthlySums(project ? [project] : [], projectId);
+  // A Project the user cannot see is no reason to request anything (E39): the page is "not found"
+  const known = project !== undefined;
   const state = combineQueries(
     catalogState,
-    useQuery<Report>('/reports', { ...ALL_TIME, projectId }),
-    useQuery<TimeEntry[]>('/time-entries', { projectId }),
-    useQuery<Expense[]>('/expenses', { projectId }),
+    useQuery<Report>('/reports', { ...ALL_TIME, projectId }, known),
+    useQuery<TimeEntry[]>('/time-entries', { projectId }, known),
+    useQuery<Expense[]>('/expenses', { projectId }, known),
     monthly,
   );
   const running = state.status === 'ready' && state.data[2].some((e) => e.runningSince !== null);
   const now = useNow(running, 60_000);
 
+  if (catalogState.status === 'ready' && !project) {
+    return { projectId, data: { status: 'ready', data: null } };
+  }
   if (state.status !== 'ready') return { projectId, data: state };
   const [catalog, report, entries, expenses, monthSums] = state.data;
   if (!project) return { projectId, data: { status: 'ready', data: null } };
@@ -84,7 +89,7 @@ export function useProjectDetail(): { projectId: number; data: QueryState<Projec
         project,
         customer: catalog.customerOf(project),
         totals: report.totals,
-        budget: budgetView(project.budget, report.totals, monthSums.get(projectId)),
+        budget: budgetView(project.budget ?? null, report.totals, monthSums.get(projectId)),
         entries,
         expenses,
         weekly,

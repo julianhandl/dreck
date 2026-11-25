@@ -5,6 +5,7 @@ import {
 } from '@dreck/shared/api/estimates';
 import { createRoute, type OpenAPIHono, z } from '@hono/zod-openapi';
 import type { Db } from '@/db/db';
+import { requireDocumentsAccess } from '@/features/access/require-documents';
 import { type AppEnv, createRouter } from '@/http/router';
 import { error, IdParamsSchema, json, jsonBody } from '@/http/schemas';
 import { createEstimate, deleteEstimate, listEstimates, updateEstimate } from './estimates.service';
@@ -58,6 +59,7 @@ const deleteRoute = createRoute({
 
 export function createEstimatesRouter(db: Db): OpenAPIHono<AppEnv> {
   const router = createRouter();
+  router.use(requireDocumentsAccess(db));
   router.openapi(listRoute, (c) => c.json(listEstimates(db), 200));
   router.openapi(createEstimateRoute, (c) => c.json(createEstimate(db, c.req.valid('json')), 201));
   router.openapi(updateRoute, (c) =>

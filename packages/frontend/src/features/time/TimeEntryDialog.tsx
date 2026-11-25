@@ -130,7 +130,7 @@ export function TimeEntryDialog(props: TimeEntryDialogProps): ReactElement {
             />
           </div>
         </div>
-        {props.entry && (
+        {props.entry && dialog.rateAccess?.visible && (
           // Rarely needed: folded away, open while it has an error so the focus can reach it
           <details
             open={dialog.rateOpen || 'hourlyRateMinor' in submit.errors}
@@ -151,6 +151,7 @@ export function TimeEntryDialog(props: TimeEntryDialogProps): ReactElement {
                 suffix={<span className="whitespace-nowrap">{messages.common.perHour}</span>}
                 value={dialog.rate}
                 onValueChange={dialog.handleRateChange}
+                disabled={!dialog.rateAccess.editable}
                 inputClassName="max-w-40"
               />
             </div>

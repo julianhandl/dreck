@@ -26,7 +26,14 @@ type Call = <T = Record<string, unknown>>(
   body?: unknown,
 ) => Promise<ApiResponse<T>>;
 
-export type TestUser = { id: number; email: string; password: string; call: Call };
+export type TestUser = {
+  id: number;
+  email: string;
+  password: string;
+  /** API token (Bearer) */
+  token: string;
+  call: Call;
+};
 
 type Api = {
   app: ReturnType<typeof createApp>;
@@ -126,7 +133,7 @@ export async function createTestApp({
         .run();
     }
     const { secret } = createApiToken(db, row.id, 'test');
-    return { id: row.id, email, password: USER_PASSWORD, call: callWith(secret) };
+    return { id: row.id, email, password: USER_PASSWORD, token: secret, call: callWith(secret) };
   };
 
   let seeded = 0;

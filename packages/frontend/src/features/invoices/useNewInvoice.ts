@@ -124,6 +124,7 @@ export function useNewInvoice(catalog: Catalog, start: InvoiceStart): NewInvoice
       )
       .map((e) => ({
         ...e,
+        hourlyRateMinor: e.hourlyRateMinor ?? 0,
         project: projectName(e.projectId),
         task: catalog.task(e.taskId)?.name ?? null,
         seconds: roundSeconds(e.durationSeconds, roundingMinutes),

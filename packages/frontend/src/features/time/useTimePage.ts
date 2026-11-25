@@ -46,6 +46,8 @@ export type TimePage = {
   roundingMinutes: RoundingMinutes;
   /** ▶ only for Time Entries of today that are not invoiced. */
   isStartable: (entry: TimeEntry) => boolean;
+  /** The Project of the entry is locked: the entry is read-only (E40). */
+  isLocked: (entry: TimeEntry) => boolean;
   handleSelectDate: (date: string) => void;
   /** Starts or stops a timer; asks first while the running one was forgotten. */
   handleTimer: (command: TimerCommand) => void;
@@ -60,8 +62,6 @@ export function useTimePage(): TimePage {
   const [params, setParams] = useSearchParams();
   const date = params.get('date') ?? today;
   const week = weekDates(date);
-  const isStartable = (entry: TimeEntry): boolean =>
-    entry.date === today && entry.invoiceItemId === null;
   const [dialog, setDialog] = useState<DialogState>(null);
   const { roundingMinutes, timezone } = useSettings();
 
@@ -71,6 +71,9 @@ export function useTimePage(): TimePage {
     useQuery<TimeEntry | null>('/timer'),
   );
   const ready = data.status === 'ready' ? data.data : null;
+  const isLocked = (entry: TimeEntry): boolean => ready?.[0].isLocked(entry.projectId) ?? false;
+  const isStartable = (entry: TimeEntry): boolean =>
+    entry.date === today && entry.invoiceItemId === null && !isLocked(entry);
   const running = ready?.[2] ?? null;
   const now = useNow(running !== null);
   const forgotten = running?.runningSince
@@ -128,7 +131,7 @@ export function useTimePage(): TimePage {
     } else if (key === 'n') {
       event.preventDefault();
       setDialog({ mode: 'new' });
-    } else if (key === 'e' && entry) {
+    } else if (key === 'e' && entry && !isLocked(entry)) {
       event.preventDefault();
       setDialog({ mode: 'edit', entry });
     } else if (key === ' ' && entry && target === row) {
@@ -160,9 +163,12 @@ export function useTimePage(): TimePage {
     handleTimer,
     roundingMinutes,
     isStartable,
+    isLocked,
     handleSelectDate,
     handleOpenNew: () => setDialog({ mode: 'new' }),
-    handleOpenEdit: (entry) => setDialog({ mode: 'edit', entry }),
+    handleOpenEdit: (entry) => {
+      if (!isLocked(entry)) setDialog({ mode: 'edit', entry });
+    },
     handleCloseDialog: () => setDialog(null),
   };
 }

@@ -6,8 +6,8 @@ export const TaskSchema = z
     id: z.number().int(),
     name: z.string(),
     billable: z.boolean(),
-    hourlyRateMinor: RateSchema.nullable().openapi({
-      description: 'Own Hourly Rate; null = the rate of the Project',
+    hourlyRateMinor: RateSchema.nullable().optional().openapi({
+      description: 'Own Hourly Rate; null = the rate of the Project. Absent without catalog.write',
     }),
     archived: z.boolean(),
   })
@@ -57,8 +57,9 @@ export const DefaultTaskListSchema = z
  * @example taskRateMinor({ hourlyRateMinor: null }, { hourlyRateMinor: 9000 }) // 9000
  */
 export function taskRateMinor(
-  task: { hourlyRateMinor: number | null } | undefined,
-  project: { hourlyRateMinor: number },
+  task: { hourlyRateMinor?: number | null } | undefined,
+  project: { hourlyRateMinor?: number },
 ): number {
-  return task?.hourlyRateMinor ?? project.hourlyRateMinor;
+  // Rates are absent without catalog.write; 0 only keeps the types honest there
+  return task?.hourlyRateMinor ?? project.hourlyRateMinor ?? 0;
 }

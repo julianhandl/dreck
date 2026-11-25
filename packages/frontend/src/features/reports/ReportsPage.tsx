@@ -109,6 +109,10 @@ export function ReportsPage(): ReactElement {
             (p) => page.customerId === 'all' || String(p.customerId) === page.customerId,
           );
           const { totals } = report;
+          // Without `money.see` the API sends no amounts (E58)
+          const showAmount = totals.amountMinor !== undefined;
+          const amountCell = (minor: number | undefined): ReactElement | null =>
+            showAmount ? <td className={NUM}>{minor !== undefined && money(minor)}</td> : null;
           return (
             <>
               <div className="flex flex-wrap items-end gap-3">
@@ -154,15 +158,17 @@ export function ReportsPage(): ReactElement {
                     ] satisfies [string, string][]
                   ).slice(0, totals.nonBillableSeconds > 0 ? 2 : 1)}
                 />
-                <StatCard
-                  title={t.toInvoice}
-                  value={money(totals.amountMinor + totals.billableExpensesMinor)}
-                  tone="success"
-                  rows={[
-                    [t.time, money(totals.amountMinor)],
-                    [t.billableExpenses, money(totals.billableExpensesMinor)],
-                  ]}
-                />
+                {totals.amountMinor !== undefined && (
+                  <StatCard
+                    title={t.toInvoice}
+                    value={money(totals.amountMinor + totals.billableExpensesMinor)}
+                    tone="success"
+                    rows={[
+                      [t.time, money(totals.amountMinor)],
+                      [t.billableExpenses, money(totals.billableExpensesMinor)],
+                    ]}
+                  />
+                )}
                 <StatCard title={t.ownExpenses} value={money(totals.ownExpensesMinor)} rows={[]} />
               </div>
 
@@ -184,9 +190,11 @@ export function ReportsPage(): ReactElement {
                         <th scope="col" className={TH}>
                           {t.columns.rounded}
                         </th>
-                        <th scope="col" className={TH}>
-                          {t.columns.amount}
-                        </th>
+                        {showAmount && (
+                          <th scope="col" className={TH}>
+                            {t.columns.amount}
+                          </th>
+                        )}
                         <th scope="col" className={TH}>
                           {t.columns.billableExpenses}
                         </th>
@@ -206,7 +214,7 @@ export function ReportsPage(): ReactElement {
                           </th>
                           <td className={NUM}>{formatDuration(customer.seconds)}</td>
                           <td className={NUM}>{formatDuration(customer.roundedSeconds)}</td>
-                          <td className={NUM}>{money(customer.amountMinor)}</td>
+                          {amountCell(customer.amountMinor)}
                           <td className={NUM}>{money(customer.billableExpensesMinor)}</td>
                           <td className={NUM}>{money(customer.ownExpensesMinor)}</td>
                         </tr>
@@ -220,7 +228,7 @@ export function ReportsPage(): ReactElement {
                             </th>
                             <td className={NUM}>{formatDuration(project.seconds)}</td>
                             <td className={NUM}>{formatDuration(project.roundedSeconds)}</td>
-                            <td className={NUM}>{money(project.amountMinor)}</td>
+                            {amountCell(project.amountMinor)}
                             <td className={NUM}>{money(project.billableExpensesMinor)}</td>
                             <td className={NUM}>{money(project.ownExpensesMinor)}</td>
                           </tr>
@@ -234,7 +242,7 @@ export function ReportsPage(): ReactElement {
                         </th>
                         <td className={NUM}>{formatDuration(totals.seconds)}</td>
                         <td className={NUM}>{formatDuration(totals.roundedSeconds)}</td>
-                        <td className={NUM}>{money(totals.amountMinor)}</td>
+                        {amountCell(totals.amountMinor)}
                         <td className={NUM}>{money(totals.billableExpensesMinor)}</td>
                         <td className={NUM}>{money(totals.ownExpensesMinor)}</td>
                       </tr>

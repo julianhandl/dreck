@@ -7,7 +7,7 @@ import { createSession } from '@/features/auth/sessions.service';
 import { sessions } from '@/features/auth/sessions.table';
 import { randomToken, sha256 } from '@/features/auth/tokens';
 import { userLinks } from '@/features/auth/user-links.table';
-import { emailEquals, suggestName } from '@/features/users/users.service';
+import { emailEquals, suggestName } from '@/features/users/email';
 import { users } from '@/features/users/users.table';
 import { ApiError } from '@/http/api-error';
 

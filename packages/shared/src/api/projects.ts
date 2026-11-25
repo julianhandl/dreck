@@ -26,9 +26,16 @@ export const ProjectSchema = z
     id: z.number().int(),
     customerId: z.number().int(),
     name: z.string(),
-    hourlyRateMinor: RateSchema,
+    hourlyRateMinor: RateSchema.optional().openapi({ description: 'Absent without catalog.write' }),
     archived: z.boolean(),
-    budget: BudgetSchema.nullable(),
+    budget: BudgetSchema.nullable().optional().openapi({
+      description:
+        'Absent without budget.see; an amount Budget is absent without money.see as well',
+    }),
+    locked: z.literal(true).optional().openapi({
+      description:
+        'Member without access to this Project who owns Time Entries or Expenses on it; absent otherwise',
+    }),
     tasks: z.array(TaskSchema).openapi({ description: 'Including Archived, sorted by name' }),
   })
   .openapi('Project');

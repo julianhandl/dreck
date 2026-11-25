@@ -115,14 +115,20 @@ export function ExpensesPage(): ReactElement {
                           <span className="text-right font-semibold">
                             {money(expense.amountMinor)}
                           </span>
-                          <Button
-                            size="sm"
-                            className="col-start-2 justify-self-end sm:col-start-4"
-                            aria-label={t.editFor(expense.description)}
-                            onClick={() => page.handleEdit(expense.id)}
-                          >
-                            {messages.common.edit}
-                          </Button>
+                          {project?.locked ? (
+                            <p className="col-span-full text-sm text-temp-ink-muted sm:col-start-2">
+                              {messages.projects.locked}
+                            </p>
+                          ) : (
+                            <Button
+                              size="sm"
+                              className="col-start-2 justify-self-end sm:col-start-4"
+                              aria-label={t.editFor(expense.description)}
+                              onClick={() => page.handleEdit(expense.id)}
+                            >
+                              {messages.common.edit}
+                            </Button>
+                          )}
                         </li>
                       );
                     })}

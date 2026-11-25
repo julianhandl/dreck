@@ -34,6 +34,7 @@ exports[`openapi.json snapshot 1`] = `
         "type": "object",
       },
       "Budget": {
+        "description": "Replaces the Budget as a whole; null removes it",
         "oneOf": [
           {
             "additionalProperties": false,
@@ -123,6 +124,45 @@ exports[`openapi.json snapshot 1`] = `
         ],
         "type": "object",
       },
+      "CreateUser": {
+        "properties": {
+          "allProjects": {
+            "description": "Default true",
+            "type": "boolean",
+          },
+          "email": {
+            "format": "email",
+            "maxLength": 254,
+            "type": "string",
+          },
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string",
+          },
+          "projectIds": {
+            "items": {
+              "exclusiveMinimum": 0,
+              "type": "integer",
+            },
+            "type": "array",
+          },
+          "role": {
+            "enum": [
+              "admin",
+              "manager",
+              "member",
+            ],
+            "type": "string",
+          },
+        },
+        "required": [
+          "email",
+          "name",
+          "role",
+        ],
+        "type": "object",
+      },
       "CreatedApiToken": {
         "properties": {
           "secret": {
@@ -143,7 +183,7 @@ exports[`openapi.json snapshot 1`] = `
       "Customer": {
         "properties": {
           "address": {
-            "description": "Postal address for invoices",
+            "description": "Postal address for invoices. Absent for Members",
             "type": [
               "string",
               "null",
@@ -153,6 +193,7 @@ exports[`openapi.json snapshot 1`] = `
             "type": "boolean",
           },
           "hourlyRateMinor": {
+            "description": "Absent for Members",
             "example": 9000,
             "minimum": 0,
             "type": "integer",
@@ -167,8 +208,6 @@ exports[`openapi.json snapshot 1`] = `
         "required": [
           "id",
           "name",
-          "hourlyRateMinor",
-          "address",
           "archived",
         ],
         "type": "object",
@@ -431,6 +470,10 @@ exports[`openapi.json snapshot 1`] = `
             "exclusiveMinimum": 0,
             "type": "integer",
           },
+          "userId": {
+            "description": "Owner of the Expense",
+            "type": "integer",
+          },
         },
         "required": [
           "projectId",
@@ -439,6 +482,7 @@ exports[`openapi.json snapshot 1`] = `
           "description",
           "billable",
           "id",
+          "userId",
           "invoiceItemId",
         ],
         "type": "object",
@@ -694,18 +738,84 @@ exports[`openapi.json snapshot 1`] = `
             "type": "boolean",
           },
           "budget": {
-            "$ref": "#/components/schemas/Budget",
+            "description": "Absent without budget.see; an amount Budget is absent without money.see as well",
+            "oneOf": [
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "monthly": {
+                    "type": "boolean",
+                  },
+                  "seconds": {
+                    "exclusiveMinimum": 0,
+                    "type": "integer",
+                  },
+                  "type": {
+                    "enum": [
+                      "hours",
+                    ],
+                    "type": "string",
+                  },
+                },
+                "required": [
+                  "type",
+                  "seconds",
+                  "monthly",
+                ],
+                "type": "object",
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "amountMinor": {
+                    "exclusiveMinimum": 0,
+                    "type": "integer",
+                  },
+                  "includeExpenses": {
+                    "description": "Count billable Expenses too",
+                    "type": "boolean",
+                  },
+                  "monthly": {
+                    "type": "boolean",
+                  },
+                  "type": {
+                    "enum": [
+                      "amount",
+                    ],
+                    "type": "string",
+                  },
+                },
+                "required": [
+                  "type",
+                  "amountMinor",
+                  "monthly",
+                  "includeExpenses",
+                ],
+                "type": "object",
+              },
+              {
+                "type": "null",
+              },
+            ],
           },
           "customerId": {
             "type": "integer",
           },
           "hourlyRateMinor": {
+            "description": "Absent without catalog.write",
             "example": 9000,
             "minimum": 0,
             "type": "integer",
           },
           "id": {
             "type": "integer",
+          },
+          "locked": {
+            "description": "Member without access to this Project who owns Time Entries or Expenses on it; absent otherwise",
+            "enum": [
+              true,
+            ],
+            "type": "boolean",
           },
           "name": {
             "type": "string",
@@ -722,9 +832,7 @@ exports[`openapi.json snapshot 1`] = `
           "id",
           "customerId",
           "name",
-          "hourlyRateMinor",
           "archived",
-          "budget",
           "tasks",
         ],
         "type": "object",
@@ -769,7 +877,7 @@ exports[`openapi.json snapshot 1`] = `
             "items": {
               "properties": {
                 "amountMinor": {
-                  "description": "Amount of the billable time",
+                  "description": "Amount of the billable time; missing without \`money.see\`",
                   "type": "integer",
                 },
                 "archived": {
@@ -795,7 +903,7 @@ exports[`openapi.json snapshot 1`] = `
                   "items": {
                     "properties": {
                       "amountMinor": {
-                        "description": "Amount of the billable time",
+                        "description": "Amount of the billable time; missing without \`money.see\`",
                         "type": "integer",
                       },
                       "archived": {
@@ -832,7 +940,6 @@ exports[`openapi.json snapshot 1`] = `
                       "archived",
                       "seconds",
                       "roundedSeconds",
-                      "amountMinor",
                       "nonBillableSeconds",
                       "billableExpensesMinor",
                       "ownExpensesMinor",
@@ -856,7 +963,6 @@ exports[`openapi.json snapshot 1`] = `
                 "archived",
                 "seconds",
                 "roundedSeconds",
-                "amountMinor",
                 "nonBillableSeconds",
                 "billableExpensesMinor",
                 "ownExpensesMinor",
@@ -888,7 +994,7 @@ exports[`openapi.json snapshot 1`] = `
           "totals": {
             "properties": {
               "amountMinor": {
-                "description": "Amount of the billable time",
+                "description": "Amount of the billable time; missing without \`money.see\`",
                 "type": "integer",
               },
               "billableExpensesMinor": {
@@ -913,7 +1019,6 @@ exports[`openapi.json snapshot 1`] = `
             "required": [
               "seconds",
               "roundedSeconds",
-              "amountMinor",
               "nonBillableSeconds",
               "billableExpensesMinor",
               "ownExpensesMinor",
@@ -979,6 +1084,18 @@ exports[`openapi.json snapshot 1`] = `
             ],
             "type": "string",
           },
+          "membersSeeAmounts": {
+            "description": "Members see amounts and Hourly Rates",
+            "type": "boolean",
+          },
+          "membersSeeBudget": {
+            "description": "Members see the Budget of Projects",
+            "type": "boolean",
+          },
+          "membersSeeProjectReport": {
+            "description": "Members see all Time Entries of a Project in the Report",
+            "type": "boolean",
+          },
           "roundingMinutes": {
             "enum": [
               0,
@@ -1026,6 +1143,9 @@ exports[`openapi.json snapshot 1`] = `
           "defaultTaxBasisPoints",
           "defaultInvoiceNotes",
           "defaultEstimateNotes",
+          "membersSeeAmounts",
+          "membersSeeBudget",
+          "membersSeeProjectReport",
           "defaultTasks",
         ],
         "type": "object",
@@ -1050,7 +1170,7 @@ exports[`openapi.json snapshot 1`] = `
             "type": "boolean",
           },
           "hourlyRateMinor": {
-            "description": "Own Hourly Rate; null = the rate of the Project",
+            "description": "Own Hourly Rate; null = the rate of the Project. Absent without catalog.write",
             "example": 9000,
             "minimum": 0,
             "type": [
@@ -1069,7 +1189,6 @@ exports[`openapi.json snapshot 1`] = `
           "id",
           "name",
           "billable",
-          "hourlyRateMinor",
           "archived",
         ],
         "type": "object",
@@ -1094,12 +1213,13 @@ exports[`openapi.json snapshot 1`] = `
             "type": "integer",
           },
           "hourlyRateMinor": {
+            "description": "Missing without \`money.see\`",
             "example": 9000,
             "minimum": 0,
             "type": "integer",
           },
           "hourlyRateOverridden": {
-            "description": "Hourly Rate corrected by hand",
+            "description": "Hourly Rate corrected by hand; missing without \`money.see\`",
             "type": "boolean",
           },
           "id": {
@@ -1129,17 +1249,20 @@ exports[`openapi.json snapshot 1`] = `
               "null",
             ],
           },
+          "userId": {
+            "description": "Owner of the Time Entry",
+            "type": "integer",
+          },
         },
         "required": [
           "id",
+          "userId",
           "projectId",
           "taskId",
           "date",
           "durationSeconds",
           "runningSince",
           "description",
-          "hourlyRateMinor",
-          "hourlyRateOverridden",
           "invoiceItemId",
         ],
         "type": "object",
@@ -1174,6 +1297,122 @@ exports[`openapi.json snapshot 1`] = `
           },
         },
         "type": "object",
+      },
+      "UpdateUser": {
+        "additionalProperties": false,
+        "properties": {
+          "allProjects": {
+            "type": "boolean",
+          },
+          "email": {
+            "format": "email",
+            "maxLength": 254,
+            "type": "string",
+          },
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string",
+          },
+          "projectIds": {
+            "items": {
+              "exclusiveMinimum": 0,
+              "type": "integer",
+            },
+            "type": "array",
+          },
+          "role": {
+            "enum": [
+              "admin",
+              "manager",
+              "member",
+            ],
+            "type": "string",
+          },
+        },
+        "type": "object",
+      },
+      "User": {
+        "properties": {
+          "allProjects": {
+            "description": "Always true for Admin and Manager",
+            "type": "boolean",
+          },
+          "email": {
+            "description": "null only for the placeholder Admin",
+            "type": [
+              "string",
+              "null",
+            ],
+          },
+          "id": {
+            "type": "integer",
+          },
+          "name": {
+            "type": "string",
+          },
+          "projectIds": {
+            "description": "Assigned Projects; empty for Admin, Manager and with allProjects",
+            "items": {
+              "exclusiveMinimum": 0,
+              "type": "integer",
+            },
+            "type": "array",
+          },
+          "role": {
+            "enum": [
+              "admin",
+              "manager",
+              "member",
+            ],
+            "type": "string",
+          },
+          "status": {
+            "$ref": "#/components/schemas/UserStatus",
+          },
+        },
+        "required": [
+          "id",
+          "name",
+          "email",
+          "role",
+          "status",
+          "allProjects",
+          "projectIds",
+        ],
+        "type": "object",
+      },
+      "UserLink": {
+        "properties": {
+          "expiresAt": {
+            "description": "ISO 8601 instant",
+            "type": "string",
+          },
+          "purpose": {
+            "enum": [
+              "invite",
+              "reset",
+            ],
+            "type": "string",
+          },
+          "token": {
+            "type": "string",
+          },
+        },
+        "required": [
+          "purpose",
+          "token",
+          "expiresAt",
+        ],
+        "type": "object",
+      },
+      "UserStatus": {
+        "enum": [
+          "active",
+          "invited",
+          "deactivated",
+        ],
+        "type": "string",
       },
     },
     "securitySchemes": {
@@ -1486,12 +1725,23 @@ exports[`openapi.json snapshot 1`] = `
             },
             "description": "The database file",
           },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error",
+                },
+              },
+            },
+            "description": "forbidden",
+          },
         },
         "summary": "Download a consistent snapshot of the SQLite database",
       },
     },
     "/customers": {
       "get": {
+        "description": "Members get only Customers with at least one accessible or locked Project, with \`id\`, \`name\`, \`archived\`.",
         "responses": {
           "200": {
             "content": {
@@ -1564,6 +1814,16 @@ exports[`openapi.json snapshot 1`] = `
             },
             "description": "Invalid input",
           },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error",
+                },
+              },
+            },
+            "description": "forbidden",
+          },
           "409": {
             "content": {
               "application/json": {
@@ -1595,6 +1855,16 @@ exports[`openapi.json snapshot 1`] = `
         "responses": {
           "204": {
             "description": "Deleted",
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error",
+                },
+              },
+            },
+            "description": "forbidden",
           },
           "404": {
             "content": {
@@ -2156,6 +2426,15 @@ exports[`openapi.json snapshot 1`] = `
               "type": "integer",
             },
           },
+          {
+            "in": "query",
+            "name": "userId",
+            "required": false,
+            "schema": {
+              "exclusiveMinimum": 0,
+              "type": "integer",
+            },
+          },
         ],
         "responses": {
           "200": {
@@ -2351,6 +2630,16 @@ exports[`openapi.json snapshot 1`] = `
               },
             },
             "description": "Invalid input",
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error",
+                },
+              },
+            },
+            "description": "Locked Project",
           },
           "404": {
             "content": {
@@ -2995,6 +3284,7 @@ exports[`openapi.json snapshot 1`] = `
     },
     "/projects": {
       "get": {
+        "description": "Members get their accessible and locked Projects only.",
         "responses": {
           "200": {
             "content": {
@@ -3163,6 +3453,16 @@ exports[`openapi.json snapshot 1`] = `
             },
             "description": "Invalid input",
           },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error",
+                },
+              },
+            },
+            "description": "forbidden",
+          },
           "409": {
             "content": {
               "application/json": {
@@ -3194,6 +3494,16 @@ exports[`openapi.json snapshot 1`] = `
         "responses": {
           "204": {
             "description": "Deleted",
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error",
+                },
+              },
+            },
+            "description": "forbidden",
           },
           "404": {
             "content": {
@@ -3260,14 +3570,7 @@ exports[`openapi.json snapshot 1`] = `
                     "type": "boolean",
                   },
                   "budget": {
-                    "allOf": [
-                      {
-                        "$ref": "#/components/schemas/Budget",
-                      },
-                      {
-                        "description": "Replaces the Budget as a whole; null removes it",
-                      },
-                    ],
+                    "$ref": "#/components/schemas/Budget",
                   },
                   "customerId": {
                     "exclusiveMinimum": 0,
@@ -3415,6 +3718,15 @@ exports[`openapi.json snapshot 1`] = `
             },
           },
           {
+            "in": "query",
+            "name": "userId",
+            "required": false,
+            "schema": {
+              "exclusiveMinimum": 0,
+              "type": "integer",
+            },
+          },
+          {
             "description": "csv returns the same filters as CSV; \`Accept: text/csv\` does the same",
             "in": "query",
             "name": "format",
@@ -3456,6 +3768,16 @@ exports[`openapi.json snapshot 1`] = `
             },
             "description": "Invalid filter",
           },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error",
+                },
+              },
+            },
+            "description": "Members without \`report.allUsers\`: \`userId\` of another user",
+          },
         },
         "summary": "Report for a period, grouped by customer and project",
       },
@@ -3477,7 +3799,7 @@ exports[`openapi.json snapshot 1`] = `
         "summary": "Read the instance settings",
       },
       "patch": {
-        "description": "The currency is locked once a customer or an expense exists (409 currency_locked).",
+        "description": "Only \`defaultTasks\`: Admin and Manager; any other field: Admin only (403 forbidden). The currency is locked once a customer or an expense exists (409 currency_locked).",
         "requestBody": {
           "content": {
             "application/json": {
@@ -3528,6 +3850,18 @@ exports[`openapi.json snapshot 1`] = `
                       "en",
                     ],
                     "type": "string",
+                  },
+                  "membersSeeAmounts": {
+                    "description": "Members see amounts and Hourly Rates",
+                    "type": "boolean",
+                  },
+                  "membersSeeBudget": {
+                    "description": "Members see the Budget of Projects",
+                    "type": "boolean",
+                  },
+                  "membersSeeProjectReport": {
+                    "description": "Members see all Time Entries of a Project in the Report",
+                    "type": "boolean",
                   },
                   "roundingMinutes": {
                     "enum": [
@@ -3591,6 +3925,16 @@ exports[`openapi.json snapshot 1`] = `
             },
             "description": "Invalid input",
           },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error",
+                },
+              },
+            },
+            "description": "forbidden",
+          },
           "409": {
             "content": {
               "application/json": {
@@ -3647,6 +3991,15 @@ exports[`openapi.json snapshot 1`] = `
               "type": "integer",
             },
           },
+          {
+            "in": "query",
+            "name": "userId",
+            "required": false,
+            "schema": {
+              "exclusiveMinimum": 0,
+              "type": "integer",
+            },
+          },
         ],
         "responses": {
           "200": {
@@ -3671,6 +4024,16 @@ exports[`openapi.json snapshot 1`] = `
               },
             },
             "description": "Invalid filter",
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error",
+                },
+              },
+            },
+            "description": "Members: \`userId\` of another user",
           },
         },
         "summary": "List time entries",
@@ -3856,6 +4219,16 @@ exports[`openapi.json snapshot 1`] = `
             },
             "description": "Invalid input",
           },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error",
+                },
+              },
+            },
+            "description": "Locked Project, or \`hourlyRateMinor\` without \`catalog.write\`",
+          },
           "404": {
             "content": {
               "application/json": {
@@ -4002,6 +4375,16 @@ exports[`openapi.json snapshot 1`] = `
             },
             "description": "Invalid input, not a time entry of today, or at before the running start",
           },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error",
+                },
+              },
+            },
+            "description": "Time entry of another user",
+          },
         },
         "summary": "Start a new timer or continue a time entry of today",
       },
@@ -4059,6 +4442,426 @@ exports[`openapi.json snapshot 1`] = `
           },
         },
         "summary": "Stop the running timer",
+      },
+    },
+    "/users": {
+      "get": {
+        "description": "Active and invited users by name, then deactivated users by name.",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/User",
+                  },
+                  "type": "array",
+                },
+              },
+            },
+            "description": "Users",
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error",
+                },
+              },
+            },
+            "description": "forbidden",
+          },
+        },
+        "summary": "List all users",
+      },
+      "post": {
+        "description": "Admin creates any Role, Manager only Members. The link is the invitation (7 days).",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateUser",
+              },
+            },
+          },
+          "required": true,
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "link": {
+                      "$ref": "#/components/schemas/UserLink",
+                    },
+                    "user": {
+                      "$ref": "#/components/schemas/User",
+                    },
+                  },
+                  "required": [
+                    "user",
+                    "link",
+                  ],
+                  "type": "object",
+                },
+              },
+            },
+            "description": "The user and its invite link",
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error",
+                },
+              },
+            },
+            "description": "Invalid input, unknown \`projectIds\`",
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error",
+                },
+              },
+            },
+            "description": "forbidden",
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error",
+                },
+              },
+            },
+            "description": "email_taken",
+          },
+        },
+        "summary": "Create an invited user",
+      },
+    },
+    "/users/{id}": {
+      "delete": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "example": 1,
+              "exclusiveMinimum": 0,
+              "type": "integer",
+            },
+          },
+        ],
+        "responses": {
+          "204": {
+            "description": "Deleted",
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error",
+                },
+              },
+            },
+            "description": "forbidden",
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error",
+                },
+              },
+            },
+            "description": "not_found",
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error",
+                },
+              },
+            },
+            "description": "has_dependencies, last_admin",
+          },
+        },
+        "summary": "Delete a user without Time Entries and Expenses",
+      },
+      "patch": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "example": 1,
+              "exclusiveMinimum": 0,
+              "type": "integer",
+            },
+          },
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateUser",
+              },
+            },
+          },
+          "required": true,
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/User",
+                },
+              },
+            },
+            "description": "The changed user",
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error",
+                },
+              },
+            },
+            "description": "Invalid input",
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error",
+                },
+              },
+            },
+            "description": "forbidden",
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error",
+                },
+              },
+            },
+            "description": "not_found",
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error",
+                },
+              },
+            },
+            "description": "email_taken, last_admin",
+          },
+        },
+        "summary": "Change a user",
+      },
+    },
+    "/users/{id}/deactivate": {
+      "post": {
+        "description": "Deletes sessions, API tokens and links and stops the running Timer.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "example": 1,
+              "exclusiveMinimum": 0,
+              "type": "integer",
+            },
+          },
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/User",
+                },
+              },
+            },
+            "description": "The deactivated user",
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error",
+                },
+              },
+            },
+            "description": "forbidden",
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error",
+                },
+              },
+            },
+            "description": "not_found",
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error",
+                },
+              },
+            },
+            "description": "last_admin",
+          },
+        },
+        "summary": "Deactivate a user",
+      },
+    },
+    "/users/{id}/link": {
+      "post": {
+        "description": "Purpose \`invite\` without a password, else \`reset\`, which voids password and sessions at once. Not for yourself.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "example": 1,
+              "exclusiveMinimum": 0,
+              "type": "integer",
+            },
+          },
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserLink",
+                },
+              },
+            },
+            "description": "The link (7 days)",
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error",
+                },
+              },
+            },
+            "description": "forbidden",
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error",
+                },
+              },
+            },
+            "description": "not_found",
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error",
+                },
+              },
+            },
+            "description": "user_deactivated",
+          },
+        },
+        "summary": "Create an invite or reset link",
+      },
+    },
+    "/users/{id}/reactivate": {
+      "post": {
+        "description": "The user is Invited again; the link is \`reset\` if they had a password, else \`invite\`.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "example": 1,
+              "exclusiveMinimum": 0,
+              "type": "integer",
+            },
+          },
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "link": {
+                      "$ref": "#/components/schemas/UserLink",
+                    },
+                    "user": {
+                      "$ref": "#/components/schemas/User",
+                    },
+                  },
+                  "required": [
+                    "user",
+                    "link",
+                  ],
+                  "type": "object",
+                },
+              },
+            },
+            "description": "The user and its link",
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error",
+                },
+              },
+            },
+            "description": "The user is not deactivated",
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error",
+                },
+              },
+            },
+            "description": "forbidden",
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error",
+                },
+              },
+            },
+            "description": "not_found",
+          },
+        },
+        "summary": "Reactivate a user",
       },
     },
   },

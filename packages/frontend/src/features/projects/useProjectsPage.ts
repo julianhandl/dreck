@@ -98,7 +98,7 @@ export function useProjectsPage(): ProjectsPage {
     data: { status: 'ready', data: { catalog, groups, counts } },
     sums: (id) => sums.get(id),
     budget: (project) =>
-      budgetView(project.budget, sums.get(project.id), monthSums.get(project.id)),
+      budgetView(project.budget ?? null, sums.get(project.id), monthSums.get(project.id)),
     search,
     status,
     customerFilter,

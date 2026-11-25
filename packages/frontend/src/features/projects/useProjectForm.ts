@@ -187,11 +187,11 @@ export function useProjectForm({ catalog, project, customerId }: ProjectFormOpti
     changes: UpdateProject,
   ): Promise<RateQuestion | null> {
     const after = {
-      hourlyRateMinor: changes.hourlyRateMinor ?? current.hourlyRateMinor,
+      hourlyRateMinor: changes.hourlyRateMinor ?? current.hourlyRateMinor ?? 0,
       tasks: changes.tasks ?? current.tasks,
     };
     const rateOf = (entry: TimeEntry): number =>
-      newEntryRate(entry, current, after) ?? entry.hourlyRateMinor;
+      newEntryRate(entry, current, after) ?? entry.hourlyRateMinor ?? 0;
     const all = await api.get<TimeEntry[]>('/time-entries', { projectId: current.id });
     const entries = all.filter((e) => newEntryRate(e, current, after) !== null);
     if (entries.length === 0) return null;
@@ -216,7 +216,7 @@ export function useProjectForm({ catalog, project, customerId }: ProjectFormOpti
       setCustomer(value);
       // A new Project copies the rate of its Customer
       const chosen = catalog.customers.find((c) => String(c.id) === value);
-      if (!project && chosen) setRate(rateText(chosen.hourlyRateMinor));
+      if (!project && chosen) setRate(rateText(chosen.hourlyRateMinor ?? 0));
     },
     handleNameChange: setName,
     handleRateChange: setRate,

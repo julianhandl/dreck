@@ -47,7 +47,7 @@ export function RateChangeDialog({
             {question.projects.map(({ project }) => (
               <CheckboxField
                 key={project.id}
-                label={`${project.name} (${money(project.hourlyRateMinor)})`}
+                label={`${project.name} (${money(project.hourlyRateMinor ?? 0)})`}
                 checked={rate.selected.has(project.id)}
                 onCheckedChange={() => rate.handleToggleProject(project.id)}
               />

@@ -307,6 +307,7 @@ export const de = {
     },
   },
   projects: {
+    locked: 'Kein Zugriff mehr auf dieses Project',
     newProject: 'Neues Project',
     newCustomer: 'Neuer Customer',
     search: 'Nach Project oder Customer suchen',

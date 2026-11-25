@@ -1,26 +1,34 @@
 import type { Actor } from '@dreck/shared/access';
 import { desc, eq } from 'drizzle-orm';
 import type { Db } from '@/db/db';
+import {
+  requireBookableProject,
+  requireEditableEntry,
+  resolveUserFilter,
+} from '@/features/access/project-access';
 import { type EntryFilter, entryFilter } from '@/features/entry-filter';
-import { requireProject } from '@/features/projects/projects.service';
 import { requireNotInvoiced } from '@/features/time-entries/time-entries.service';
 import { ApiError } from '@/http/api-error';
 import { type Expense, expenses } from './expenses.table';
 
 type ExpenseInput = Omit<Expense, 'id' | 'invoiceItemId' | 'userId'>;
 
-/** Expenses by `date` descending, newest first within a day. */
-export function listExpenses(db: Db, filter: EntryFilter): Expense[] {
+/**
+ * Expenses by `date` descending, newest first within a day. Members get their own only; a
+ * foreign `userId` is `403`.
+ */
+export function listExpenses(db: Db, actor: Actor, filter: EntryFilter): Expense[] {
+  const userId = resolveUserFilter(db, actor, filter.userId);
   return db
     .select()
     .from(expenses)
-    .where(entryFilter(db, expenses, filter))
+    .where(entryFilter(db, expenses, { ...filter, userId }))
     .orderBy(desc(expenses.date), desc(expenses.id))
     .all();
 }
 
 export function createExpense(db: Db, actor: Actor, input: ExpenseInput): Expense {
-  requireProject(db, input.projectId);
+  requireBookableProject(db, actor.id, input.projectId);
   return db
     .insert(expenses)
     .values({ ...input, userId: actor.id })
@@ -29,10 +37,19 @@ export function createExpense(db: Db, actor: Actor, input: ExpenseInput): Expens
 }
 
 /** Changes an Expense; `409 invoiced` while it is part of an Invoice. */
-export function updateExpense(db: Db, id: number, changes: Partial<ExpenseInput>): Expense {
+export function updateExpense(
+  db: Db,
+  actor: Actor,
+  id: number,
+  changes: Partial<ExpenseInput>,
+): Expense {
   return db.transaction((tx) => {
-    requireNotInvoiced(requireExpense(tx, id));
-    if (changes.projectId !== undefined) requireProject(tx, changes.projectId);
+    const current = requireExpense(tx, id);
+    requireEditableEntry(tx, actor, current);
+    requireNotInvoiced(current);
+    if (changes.projectId !== undefined && changes.projectId !== current.projectId) {
+      requireBookableProject(tx, current.userId, changes.projectId);
+    }
     const updated = tx.update(expenses).set(changes).where(eq(expenses.id, id)).returning().get();
     if (!updated) throw new ApiError('not_found', 'Expense not found');
     return updated;
@@ -40,9 +57,11 @@ export function updateExpense(db: Db, id: number, changes: Partial<ExpenseInput>
 }
 
 /** Deletes an Expense; `409 invoiced` while it is part of an Invoice. */
-export function deleteExpense(db: Db, id: number): void {
+export function deleteExpense(db: Db, actor: Actor, id: number): void {
   db.transaction((tx) => {
-    requireNotInvoiced(requireExpense(tx, id));
+    const expense = requireExpense(tx, id);
+    requireEditableEntry(tx, actor, expense);
+    requireNotInvoiced(expense);
     tx.delete(expenses).where(eq(expenses.id, id)).run();
   });
 }

@@ -2,8 +2,10 @@ import { randomUUID } from 'node:crypto';
 import { defineConfig, devices } from '@playwright/test';
 import { DATA_DIR } from './e2e/support/data-dir';
 
-// One Admin password per run: workers inherit the environment of this main process
+// One password per user and run: workers inherit the environment of this main process
 process.env.E2E_ADMIN_PASSWORD ??= randomUUID();
+process.env.E2E_MANAGER_PASSWORD ??= randomUUID();
+process.env.E2E_MEMBER_PASSWORD ??= randomUUID();
 
 const PORT = 4173;
 const BASE_URL = `http://localhost:${PORT}`;

@@ -23,6 +23,8 @@ type TimeEntryRowProps = {
   roundingMinutes: RoundingMinutes;
   /** ▶ only on rows of today that are not invoiced. */
   startable: boolean;
+  /** Project is locked (E40): no editing, hint instead. */
+  locked: boolean;
   /** A timer call runs; the buttons ignore clicks meanwhile. */
   pending: boolean;
   /** Starts the timer on this entry. */
@@ -46,6 +48,7 @@ export function TimeEntryRow({
   now,
   roundingMinutes,
   startable,
+  locked,
   pending,
   onStart,
   onStop,
@@ -64,7 +67,7 @@ export function TimeEntryRow({
     <li
       data-entry-id={entry.id}
       tabIndex={-1}
-      aria-keyshortcuts={startable || running ? 'Space E' : 'E'}
+      aria-keyshortcuts={startable || running ? 'Space E' : locked ? undefined : 'E'}
       className={`relative flex focus-visible:-outline-offset-2 items-center gap-4 rounded-temp-card p-4 shadow-temp-card sm:flex-wrap sm:gap-x-6 sm:gap-y-2 sm:rounded-none sm:border-temp-divider sm:first:rounded-t-temp-card sm:last:rounded-b-temp-card sm:border-b sm:px-5 sm:shadow-none sm:last:border-b-0 ${running ? 'bg-temp-timer-soft' : 'bg-temp-surface'}`}
     >
       <div className="flex min-w-0 flex-1 gap-3 sm:basis-60">
@@ -81,6 +84,7 @@ export function TimeEntryRow({
           </p>
           {entry.description && <p className="text-temp-ink-muted">{entry.description}</p>}
           {entry.invoiceItemId !== null && <Pill>{messages.common.invoiced}</Pill>}
+          {locked && <p className="text-sm text-temp-ink-muted">{messages.projects.locked}</p>}
         </div>
       </div>
       {/* Mobile: ▶/■ in the top right corner of the card, the rounded duration below */}
@@ -126,14 +130,16 @@ export function TimeEntryRow({
               <span className="hidden sm:inline">{messages.time.start}</span>
             </Button>
           )}
-          <Button
-            size="sm"
-            aria-label={messages.time.editFor(name)}
-            onClick={onEdit}
-            className="min-h-11 max-sm:absolute max-sm:inset-0 max-sm:size-full max-sm:rounded-[inherit] max-sm:border-transparent max-sm:bg-transparent max-sm:text-transparent max-sm:shadow-none"
-          >
-            {messages.common.edit}
-          </Button>
+          {!locked && (
+            <Button
+              size="sm"
+              aria-label={messages.time.editFor(name)}
+              onClick={onEdit}
+              className="min-h-11 max-sm:absolute max-sm:inset-0 max-sm:size-full max-sm:rounded-[inherit] max-sm:border-transparent max-sm:bg-transparent max-sm:text-transparent max-sm:shadow-none"
+            >
+              {messages.common.edit}
+            </Button>
+          )}
         </div>
       </div>
     </li>

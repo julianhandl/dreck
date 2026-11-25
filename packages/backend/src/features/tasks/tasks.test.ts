@@ -51,7 +51,7 @@ async function entry(projectId: number, taskId?: number, date = '2026-03-02'): P
 
 async function rates(): Promise<Map<number, number>> {
   const res = await api.call<TimeEntry[]>('GET', '/time-entries');
-  return new Map(res.body.map((e) => [e.id, e.hourlyRateMinor]));
+  return new Map(res.body.map((e) => [e.id, e.hourlyRateMinor ?? 0]));
 }
 
 describe('Default Tasks', () => {

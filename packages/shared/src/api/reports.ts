@@ -5,7 +5,11 @@ import { DateSchema } from './common';
 const SumsSchema = z.object({
   seconds: z.number().int().openapi({ description: 'Exact seconds' }),
   roundedSeconds: z.number().int().openapi({ description: 'Seconds after Rounding' }),
-  amountMinor: z.number().int().openapi({ description: 'Amount of the billable time' }),
+  amountMinor: z
+    .number()
+    .int()
+    .optional()
+    .openapi({ description: 'Amount of the billable time; missing without `money.see`' }),
   nonBillableSeconds: z
     .number()
     .int()
@@ -40,6 +44,7 @@ export const ReportQuerySchema = z.object({
   to: DateSchema,
   customerId: z.coerce.number().int().positive().optional(),
   projectId: z.coerce.number().int().positive().optional(),
+  userId: z.coerce.number().int().positive().optional(),
   format: z.enum(['json', 'csv']).optional().openapi({
     description: 'csv returns the same filters as CSV; `Accept: text/csv` does the same',
   }),

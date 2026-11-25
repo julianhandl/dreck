@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { expect, type Page, test } from '@playwright/test';
+import { inviteUser } from './support/api';
 import { ADMIN } from './support/credentials';
 import { resetPasswordViaLog, signIn } from './support/ui';
 
@@ -23,12 +24,32 @@ test('T-E2E-06 Language "English" switches the UI, "Wie die Instanz" switches ba
   await expect(page.getByRole('heading', { name: 'Mein Konto' })).toBeVisible();
 });
 
-test('T-E2E-07 (as Admin, Member follows in stage 3) email change needs the password, password change ends the second session', async ({
-  page,
+test('T-E2E-07 Member: email change needs the password, password change ends the second session', async ({
+  page: adminPage,
   browser,
+  playwright,
+  baseURL,
 }) => {
+  // Own Member, signed in on a page of its own; the Member of `member.json` stays untouched
+  const member = {
+    email: `account-${Date.now()}@e2e.test`,
+    password: randomUUID(),
+  };
+  const invited = await inviteUser(adminPage.request, playwright, baseURL ?? '', {
+    ...member,
+    name: 'Anna Account',
+    role: 'member',
+  });
+  const own = await browser.newContext({
+    locale: 'de-DE',
+    storageState: await invited.request.storageState(),
+  });
+  const page = await own.newPage();
+  await page.goto('/account');
+  await expect(page.getByRole('heading', { name: 'Mein Konto' })).toBeVisible();
+
   const profile = page.getByRole('region', { name: 'Profil' });
-  const changed = 'admin2@e2e.test';
+  const changed = `member2-${Date.now()}@e2e.test`;
   await profile.getByLabel('E-Mail').fill(changed);
   await expect(profile.getByLabel('Aktuelles Passwort')).toBeVisible();
 
@@ -37,25 +58,25 @@ test('T-E2E-07 (as Admin, Member follows in stage 3) email change needs the pass
   await expect(page.getByText(/^Gespeichert\.$/)).toBeHidden();
   await expect(profile.getByLabel('Aktuelles Passwort')).toBeVisible();
 
-  await profile.getByLabel('Aktuelles Passwort').fill(ADMIN.password);
+  await profile.getByLabel('Aktuelles Passwort').fill(member.password);
   await profile.getByRole('button', { name: 'Profil speichern' }).click();
   await expect(profile.getByRole('status').filter({ hasText: 'Gespeichert.' })).toBeVisible();
 
   // Back to the original email
-  await profile.getByLabel('E-Mail').fill(ADMIN.email);
-  await profile.getByLabel('Aktuelles Passwort').fill(ADMIN.password);
+  await profile.getByLabel('E-Mail').fill(member.email);
+  await profile.getByLabel('Aktuelles Passwort').fill(member.password);
   await profile.getByRole('button', { name: 'Profil speichern' }).click();
   await expect(profile.getByRole('status').filter({ hasText: 'Gespeichert.' })).toBeVisible();
   await page.reload();
   await expect(page.getByRole('region', { name: 'Profil' }).getByLabel('E-Mail')).toHaveValue(
-    ADMIN.email,
+    member.email,
   );
 
   // Second session in another browser context
   const other = await browser.newContext({ locale: 'de-DE' });
   const second = await other.newPage();
   await second.goto('/account');
-  await signIn(second, ADMIN);
+  await signIn(second, member);
   await expect(second.getByRole('heading', { name: 'Mein Konto' })).toBeVisible();
 
   const changedPassword = randomUUID();
@@ -66,7 +87,7 @@ test('T-E2E-07 (as Admin, Member follows in stage 3) email change needs the pass
     await password.getByRole('button', { name: 'Passwort ändern' }).click();
     await expect(password.getByRole('status').filter({ hasText: 'Gespeichert.' })).toBeVisible();
   };
-  await change(ADMIN.password, changedPassword);
+  await change(member.password, changedPassword);
 
   // The second session is gone, this one stays
   await second.reload();
@@ -74,8 +95,10 @@ test('T-E2E-07 (as Admin, Member follows in stage 3) email change needs the pass
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Mein Konto' })).toBeVisible();
 
-  await change(changedPassword, ADMIN.password);
+  await change(changedPassword, member.password);
   await other.close();
+  await own.close();
+  await invited.request.dispose();
 });
 
 // Creates a token on the account page and returns its secret

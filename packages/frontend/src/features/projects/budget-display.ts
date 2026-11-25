@@ -6,18 +6,21 @@ import { formatMoney } from '@/format/money';
 
 const NO_SUMS: BudgetSums = { roundedSeconds: 0, amountMinor: 0, billableExpensesMinor: 0 };
 
+/** Report sums; without `money.see` the amount is missing, and then no Budget is an amount Budget. */
+export type ReportSums = Omit<BudgetSums, 'amountMinor'> & { amountMinor?: number };
+
 /** Budget of a Project with its consumption. */
 export type BudgetView = { budget: Budget; usage: BudgetUsage };
 
 /** Consumption of a Budget from the sums of all time or, for a monthly one, of the current month. */
 export function budgetView(
   budget: Budget | null,
-  allTime: BudgetSums | undefined,
-  month: BudgetSums | undefined,
+  allTime: ReportSums | undefined,
+  month: ReportSums | undefined,
 ): BudgetView | null {
   if (!budget) return null;
   const sums = (budget.monthly ? month : allTime) ?? NO_SUMS;
-  return { budget, usage: budgetUsage(budget, sums) };
+  return { budget, usage: budgetUsage(budget, { ...sums, amountMinor: sums.amountMinor ?? 0 }) };
 }
 
 type Format = { language: Language; currency: string; messages: Messages; today: string };

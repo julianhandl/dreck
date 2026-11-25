@@ -1,3 +1,5 @@
+import type { Permission } from '@dreck/shared/access';
+import type { Messages } from '@dreck/shared/i18n';
 import { useLocation } from 'react-router';
 import { useSession } from '@/features/session/useSession';
 import { useI18n } from '@/i18n/useI18n';
@@ -18,20 +20,33 @@ export type NavItems = {
   current: NavItem | undefined;
 };
 
+/** The screens a user may open (E49): Members get no Estimates, Invoices and Settings. */
+export function buildNavItems(
+  nav: Messages['nav'],
+  can: (permission: Permission) => boolean,
+): NavItem[] {
+  const documents = can('documents.access');
+  return [
+    { to: '/', label: nav.time, end: true },
+    { to: '/expenses', label: nav.expenses, end: false },
+    { to: '/projects', label: nav.projects, end: false },
+    { to: '/reports', label: nav.reports, end: false },
+    ...(documents
+      ? [
+          { to: '/estimates', label: nav.estimates, end: false },
+          { to: '/invoices', label: nav.invoices, end: false },
+        ]
+      : []),
+    ...(can('defaultTasks.write') ? [{ to: '/settings', label: nav.settings, end: false }] : []),
+  ];
+}
+
 /** Screens of the top bar and the one the current URL belongs to. */
 export function useNavItems(): NavItems {
   const { messages } = useI18n();
-  const { me } = useSession();
   const { pathname } = useLocation();
-  const items: NavItem[] = [
-    { to: '/', label: messages.nav.time, end: true },
-    { to: '/expenses', label: messages.nav.expenses, end: false },
-    { to: '/projects', label: messages.nav.projects, end: false },
-    { to: '/reports', label: messages.nav.reports, end: false },
-    { to: '/estimates', label: messages.nav.estimates, end: false },
-    { to: '/invoices', label: messages.nav.invoices, end: false },
-    { to: '/settings', label: messages.nav.settings, end: false },
-  ];
+  const { me, can } = useSession();
+  const items = buildNavItems(messages.nav, can);
   const account: NavItem = { to: '/account', label: me.name, end: false };
   const current = [...items, account].find((item) =>
     item.end ? pathname === item.to : pathname === item.to || pathname.startsWith(`${item.to}/`),

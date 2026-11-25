@@ -1,12 +1,13 @@
 import { expect, test as setup } from '@playwright/test';
-import { ADMIN } from './support/credentials';
+import { inviteUser } from './support/api';
+import { ADMIN, MANAGER, MEMBER } from './support/credentials';
 import { readLink } from './support/log';
 import { PASSWORD } from './support/ui';
 
-const AUTH_FILE = 'e2e/.auth/admin.json';
+const AUTH_DIR = 'e2e/.auth';
 
 // Settings every other test relies on: EUR, Default Hourly Rate 80,00 €, Rounding 15 minutes
-setup('Login, Onboarding und Einstellungen', async ({ page }) => {
+setup('Login, Onboarding und Einstellungen', async ({ page, playwright, baseURL }) => {
   // No login yet: the app shows the setup page with the way to the link in the server log
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'Willkommen bei Dreck', level: 1 })).toBeVisible();
@@ -47,5 +48,15 @@ setup('Login, Onboarding und Einstellungen', async ({ page }) => {
   await expect(page.getByLabel('Default Hourly Rate')).toHaveValue('80,00');
   await expect(page.getByRole('combobox', { name: 'Rounding' })).toHaveText(/15 Minuten/);
 
-  await page.context().storageState({ path: AUTH_FILE });
+  await page.context().storageState({ path: `${AUTH_DIR}/admin.json` });
+
+  // Manager and Member: invited by the Admin, the redeemed invite signs them in
+  for (const [user, role, file] of [
+    [MANAGER, 'manager', 'manager.json'],
+    [MEMBER, 'member', 'member.json'],
+  ] as const) {
+    const invited = await inviteUser(page.request, playwright, baseURL ?? '', { ...user, role });
+    await invited.request.storageState({ path: `${AUTH_DIR}/${file}` });
+    await invited.request.dispose();
+  }
 });
