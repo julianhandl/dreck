@@ -1,3 +1,4 @@
+import type { Actor } from '@dreck/shared/access';
 import { dateInTimeZone } from '@dreck/shared/time';
 import { eq, isNotNull, sql } from 'drizzle-orm';
 import type { Db } from '@/db/db';
@@ -21,7 +22,7 @@ export function getRunningTimeEntry(db: Db): TimeEntry | undefined {
  * Starts a new Timer on a Project (optionally with a Task) or continues a Time Entry of today. Stops the running Timer in
  * the same transaction. `at` is the moment of the click; the server takes min(at, now).
  */
-export function startTimer(db: Db, input: StartTimerInput): StartTimerResult {
+export function startTimer(db: Db, actor: Actor, input: StartTimerInput): StartTimerResult {
   return db.transaction((tx) => {
     const atMs = clickTime(input.at);
     const today = dateInTimeZone(atMs, getSettings(tx).timezone);
@@ -55,6 +56,7 @@ export function startTimer(db: Db, input: StartTimerInput): StartTimerResult {
       .insert(timeEntries)
       .values({
         ...rate,
+        userId: actor.id,
         date: today,
         durationSeconds: 0,
         runningSince: toSeconds(atMs),

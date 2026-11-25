@@ -19,6 +19,11 @@ export const settings = sqliteTable(
     defaultTaxBasisPoints: integer('default_tax_basis_points').notNull().default(0),
     defaultInvoiceNotes: text('default_invoice_notes'),
     defaultEstimateNotes: text('default_estimate_notes'),
+    membersSeeAmounts: integer('members_see_amounts', { mode: 'boolean' }).notNull().default(false),
+    membersSeeBudget: integer('members_see_budget', { mode: 'boolean' }).notNull().default(false),
+    membersSeeProjectReport: integer('members_see_project_report', { mode: 'boolean' })
+      .notNull()
+      .default(false),
   },
   (t) => [
     check('settings_single_row', sql`${t.id} = 1`),

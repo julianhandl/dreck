@@ -13,6 +13,13 @@ const STATUS: Record<ApiErrorCode, ContentfulStatusCode> = {
   invoice_locked: 409,
   estimate_locked: 409,
   number_taken: 409,
+  forbidden: 403,
+  running: 409,
+  last_admin: 409,
+  email_taken: 409,
+  link_invalid: 404,
+  setup_done: 409,
+  user_deactivated: 409,
   rate_limited: 429,
   internal_error: 500,
 };

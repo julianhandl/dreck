@@ -7,7 +7,7 @@ import {
 import { createRoute, type OpenAPIHono } from '@hono/zod-openapi';
 import type { Db } from '@/db/db';
 import { toTimeEntryResponse } from '@/features/time-entries/time-entries.routes';
-import { createRouter } from '@/http/router';
+import { type AppEnv, createRouter } from '@/http/router';
 import { error, json, jsonBody } from '@/http/schemas';
 import { getRunningTimeEntry, startTimer, stopTimer } from './timer.service';
 
@@ -47,14 +47,14 @@ const stopRoute = createRoute({
   },
 });
 
-export function createTimerRouter(db: Db): OpenAPIHono {
+export function createTimerRouter(db: Db): OpenAPIHono<AppEnv> {
   const router = createRouter();
   router.openapi(getRoute, (c) => {
     const running = getRunningTimeEntry(db);
     return c.json(running ? toTimeEntryResponse(running) : null, 200);
   });
   router.openapi(startRoute, (c) => {
-    const { started, stopped } = startTimer(db, c.req.valid('json'));
+    const { started, stopped } = startTimer(db, c.get('actor'), c.req.valid('json'));
     return c.json(
       {
         started: toTimeEntryResponse(started),

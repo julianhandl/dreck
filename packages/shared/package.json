@@ -5,6 +5,7 @@
   "license": "AGPL-3.0-only",
   "type": "module",
   "exports": {
+    "./access": "./src/access/access.ts",
     "./api/*": "./src/api/*.ts",
     "./api-errors": "./src/api-errors/api-errors.ts",
     "./i18n": "./src/i18n/i18n.ts",

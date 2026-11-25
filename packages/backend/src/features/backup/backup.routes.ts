@@ -5,7 +5,7 @@ import { createRoute, type OpenAPIHono, z } from '@hono/zod-openapi';
 import { sql } from 'drizzle-orm';
 import type { Db } from '@/db/db';
 import { getSettings } from '@/features/settings/settings.service';
-import { createRouter } from '@/http/router';
+import { type AppEnv, createRouter } from '@/http/router';
 
 const backupRoute = createRoute({
   method: 'get',
@@ -20,7 +20,7 @@ const backupRoute = createRoute({
 });
 
 /** `GET /backup`: snapshot via `VACUUM INTO` into a temp file under the data dir, deleted after reading. */
-export function createBackupRouter(db: Db, dataDir: string): OpenAPIHono {
+export function createBackupRouter(db: Db, dataDir: string): OpenAPIHono<AppEnv> {
   const router = createRouter();
   router.openapi(backupRoute, async (c) => {
     const tempFile = join(dataDir, `.backup-download-${crypto.randomUUID()}.db`);

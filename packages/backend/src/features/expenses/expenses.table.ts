@@ -2,6 +2,7 @@ import { sql } from 'drizzle-orm';
 import { check, index, integer, sqliteTable, text } from 'drizzle-orm/sqlite-core';
 import { invoiceItems } from '@/features/invoices/invoices.table';
 import { projects } from '@/features/projects/projects.table';
+import { users } from '@/features/users/users.table';
 
 export const expenses = sqliteTable(
   'expenses',
@@ -10,6 +11,9 @@ export const expenses = sqliteTable(
     projectId: integer('project_id')
       .notNull()
       .references(() => projects.id, { onDelete: 'restrict' }),
+    userId: integer('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'restrict' }),
     date: text('date').notNull(),
     amountMinor: integer('amount_minor').notNull(),
     description: text('description').notNull(),
@@ -21,6 +25,7 @@ export const expenses = sqliteTable(
   },
   (t) => [
     index('expenses_date').on(t.date),
+    index('expenses_user_id').on(t.userId),
     index('expenses_project_id').on(t.projectId),
     index('expenses_invoice_item_id').on(t.invoiceItemId),
     check('expenses_amount_positive', sql`${t.amountMinor} > 0`),

@@ -1,3 +1,4 @@
+import type { Actor } from '@dreck/shared/access';
 import { taskRateMinor } from '@dreck/shared/api/tasks';
 import { asc, desc, eq } from 'drizzle-orm';
 import type { Db } from '@/db/db';
@@ -49,11 +50,12 @@ export function entryRate(
 }
 
 /** Creates a stopped Time Entry with the Hourly Rate of its Task or Project. */
-export function createTimeEntry(db: Db, input: TimeEntryInput): TimeEntry {
+export function createTimeEntry(db: Db, actor: Actor, input: TimeEntryInput): TimeEntry {
   return db
     .insert(timeEntries)
     .values({
       ...input,
+      userId: actor.id,
       ...entryRate(db, input.projectId, input.taskId),
       description: input.description || null,
     })

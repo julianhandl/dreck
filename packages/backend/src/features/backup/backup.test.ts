@@ -6,7 +6,7 @@ test('GET /backup streams a SQLite snapshot and removes the temp file', async ()
   const api = await createTestApp();
   await api.seedProject();
   const res = await api.app.request('/api/v1/backup', {
-    headers: { Authorization: 'Bearer test-secret-with-at-least-32-characters' },
+    headers: { Authorization: `Bearer ${api.token}` },
   });
   expect(res.status).toBe(200);
   expect(res.headers.get('content-disposition')).toMatch(

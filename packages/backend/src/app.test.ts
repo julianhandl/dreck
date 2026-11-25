@@ -8,20 +8,20 @@ test('GET /api/health', async () => {
 });
 
 test('unknown API paths are 404 not_found', async () => {
-  const { app } = await createTestApp();
-  const res = await app.request('/api/v1/nope', {
-    headers: { Authorization: 'Bearer test-secret-with-at-least-32-characters' },
+  const api = await createTestApp();
+  const res = await api.app.request('/api/v1/nope', {
+    headers: { Authorization: `Bearer ${api.token}` },
   });
   expect(res.status).toBe(404);
   expect(await res.json()).toMatchObject({ code: 'not_found' });
 });
 
 test('malformed JSON is 400 validation_failed', async () => {
-  const { app } = await createTestApp();
-  const res = await app.request('/api/v1/customers', {
+  const api = await createTestApp();
+  const res = await api.app.request('/api/v1/customers', {
     method: 'POST',
     headers: {
-      Authorization: 'Bearer test-secret-with-at-least-32-characters',
+      Authorization: `Bearer ${api.token}`,
       'Content-Type': 'application/json',
     },
     body: '{',

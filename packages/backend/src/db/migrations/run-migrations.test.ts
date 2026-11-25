@@ -1,9 +1,10 @@
 import { describe, expect, test } from 'bun:test';
-import { cp, mkdtemp, readdir, utimes, writeFile } from 'node:fs/promises';
+import { cp, mkdtemp, readdir, stat, utimes, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { openDatabase } from '@/db/db';
-import { MIGRATIONS_DIR } from '@/test/test-app';
+import { isSetupRequired } from '@/features/auth/links';
+import { MIGRATIONS_DIR } from '@/test/test-db';
 import { runMigrations } from './run-migrations';
 
 type Journal = { entries: { tag: string }[] };
@@ -35,6 +36,7 @@ describe('runMigrations', () => {
       '0003_tasks',
       '0004_estimates',
       '0005_budgets',
+      '0006_team',
     ]);
     expect(await backups(dir)).toEqual([]);
     expect(await runMigrations(db, { migrationsFolder: MIGRATIONS_DIR, backupDir: dir })).toEqual(
@@ -54,6 +56,7 @@ describe('runMigrations', () => {
       '0003_tasks',
       '0004_estimates',
       '0005_budgets',
+      '0006_team',
     ]);
     expect(await backups(dir)).toEqual(['backup-before-0000_init.db']);
 
@@ -89,5 +92,84 @@ describe('runMigrations', () => {
       'newer version',
     );
     expect(await backups(dir)).toEqual([]);
+  });
+
+  test('T-MIG-01 a fresh database has exactly the placeholder Admin', async () => {
+    const db = openDatabase(join(await tempDir(), 'dreck.db'));
+    await runMigrations(db, { migrationsFolder: MIGRATIONS_DIR });
+    expect(isSetupRequired(db)).toBe(true);
+    expect(db.$client.query('SELECT * FROM users').all()).toEqual([
+      {
+        id: 1,
+        email: null,
+        name: 'Admin',
+        role: 'admin',
+        password_hash: null,
+        language: null,
+        all_projects: 1,
+        deactivated_at: null,
+        created_at: expect.any(Number),
+      },
+    ]);
+  });
+
+  test('T-MIG-02 existing Time Entries and Expenses move to user 1', async () => {
+    const dir = await tempDir();
+    const db = openDatabase(join(dir, 'dreck.db'));
+    await runMigrations(db, { migrationsFolder: await migrationsUpTo(6), backupDir: dir });
+    const sqlite = db.$client;
+    sqlite.run("INSERT INTO customers (id, name, hourly_rate_minor) VALUES (1, 'Acme', 9000)");
+    sqlite.run(
+      "INSERT INTO projects (id, customer_id, name, hourly_rate_minor) VALUES (1, 1, 'Site', 9000)",
+    );
+    sqlite.run(
+      "INSERT INTO time_entries (id, project_id, date, duration_seconds, running_since, hourly_rate_minor) VALUES (1, 1, '2026-03-02', 1800, NULL, 9000), (2, 1, '2026-03-03', 0, 1000, 9000)",
+    );
+    sqlite.run(
+      "INSERT INTO expenses (id, project_id, date, amount_minor, description, billable) VALUES (1, 1, '2026-03-02', 500, 'Train', 1)",
+    );
+
+    expect(await runMigrations(db, { migrationsFolder: MIGRATIONS_DIR, backupDir: dir })).toEqual([
+      '0006_team',
+    ]);
+    expect(
+      sqlite.query('SELECT id, user_id, duration_seconds FROM time_entries ORDER BY id').all(),
+    ).toEqual([
+      { id: 1, user_id: 1, duration_seconds: 1800 },
+      { id: 2, user_id: 1, duration_seconds: 0 },
+    ]);
+    expect(sqlite.query('SELECT id, user_id, description FROM expenses').all()).toEqual([
+      { id: 1, user_id: 1, description: 'Train' },
+    ]);
+    expect(sqlite.query('PRAGMA foreign_key_check').all()).toEqual([]);
+  });
+
+  test('T-MIG-03 one running Timer per user', async () => {
+    const db = openDatabase(join(await tempDir(), 'dreck.db'));
+    await runMigrations(db, { migrationsFolder: MIGRATIONS_DIR });
+    const sqlite = db.$client;
+    sqlite.run("INSERT INTO customers (id, name, hourly_rate_minor) VALUES (1, 'Acme', 9000)");
+    sqlite.run(
+      "INSERT INTO projects (id, customer_id, name, hourly_rate_minor) VALUES (1, 1, 'Site', 9000)",
+    );
+    sqlite.run(
+      "INSERT INTO users (id, email, name, role, created_at) VALUES (2, 'b@example.com', 'B', 'member', 0)",
+    );
+    const timer = (userId: number): unknown =>
+      sqlite.run(
+        `INSERT INTO time_entries (user_id, project_id, date, duration_seconds, running_since, hourly_rate_minor) VALUES (${userId}, 1, '2026-03-02', 0, 1000, 9000)`,
+      );
+    timer(1);
+    timer(2);
+    expect(() => timer(2)).toThrow('UNIQUE');
+  });
+
+  test('T-MIG-04 backups are readable by the owner only', async () => {
+    const dir = await tempDir();
+    const db = openDatabase(join(dir, 'dreck.db'));
+    await runMigrations(db, { migrationsFolder: await migrationsUpTo(6), backupDir: dir });
+    await runMigrations(db, { migrationsFolder: MIGRATIONS_DIR, backupDir: dir });
+    const { mode } = await stat(join(dir, 'backup-before-0005_budgets.db'));
+    expect(mode & 0o777).toBe(0o600);
   });
 });

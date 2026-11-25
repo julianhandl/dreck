@@ -1,14 +1,8 @@
-import { createHmac } from 'node:crypto';
 import type { Context } from 'hono';
-import { deleteCookie, getSignedCookie, setSignedCookie } from 'hono/cookie';
+import { deleteCookie, getCookie, setCookie } from 'hono/cookie';
 
 const COOKIE = 'dreck_session';
 const MAX_AGE_SECONDS = 90 * 24 * 60 * 60;
-
-/** Signing key derived from the secret, so a new secret invalidates every session. */
-function signingKey(secret: string): string {
-  return createHmac('sha256', secret).update('dreck-session').digest('hex');
-}
 
 function cookieOptions(c: Context): {
   path: string;
@@ -25,20 +19,15 @@ function cookieOptions(c: Context): {
   };
 }
 
-/** Sets the signed session cookie, valid for 90 days, without any server-side state. */
-export async function startSession(c: Context, secret: string): Promise<void> {
-  const expiresAt = Math.floor(Date.now() / 1000) + MAX_AGE_SECONDS;
-  await setSignedCookie(c, COOKIE, String(expiresAt), signingKey(secret), {
-    ...cookieOptions(c),
-    maxAge: MAX_AGE_SECONDS,
-  });
+/** Sets the session cookie (value from `createSession`), valid for 90 days. Unsigned: the DB checks it. */
+export function setSessionCookie(c: Context, value: string): void {
+  setCookie(c, COOKIE, value, { ...cookieOptions(c), maxAge: MAX_AGE_SECONDS });
 }
 
-export async function hasValidSession(c: Context, secret: string): Promise<boolean> {
-  const expiresAt = await getSignedCookie(c, signingKey(secret), COOKIE);
-  return typeof expiresAt === 'string' && Number(expiresAt) > Date.now() / 1000;
+export function readSessionCookie(c: Context): string | undefined {
+  return getCookie(c, COOKIE);
 }
 
-export function endSession(c: Context): void {
+export function clearSessionCookie(c: Context): void {
   deleteCookie(c, COOKIE, cookieOptions(c));
 }

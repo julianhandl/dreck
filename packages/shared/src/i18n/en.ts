@@ -573,6 +573,14 @@ export const en = {
     estimate_locked: 'Sent and decided estimates cannot be changed.',
     number_taken: 'This invoice number is already used.',
     rate_limited: 'Too many failed attempts. Please wait a moment.',
+    forbidden: "You don't have permission to do that.",
+    running: 'This entry is running. You can change it once it is stopped.',
+    last_admin:
+      "The last active admin can't be deactivated or demoted. Make another user an admin first.",
+    email_taken: 'Another user already has this email.',
+    link_invalid: 'This link no longer works.',
+    setup_done: 'Dreck is already set up. Please log in.',
+    user_deactivated: 'The user is deactivated. Reactivate them first.',
     internal_error: 'Unexpected error. Please try again.',
   },
   csv: {

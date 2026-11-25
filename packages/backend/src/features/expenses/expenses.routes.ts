@@ -6,7 +6,7 @@ import {
 } from '@dreck/shared/api/expenses';
 import { createRoute, type OpenAPIHono, z } from '@hono/zod-openapi';
 import type { Db } from '@/db/db';
-import { createRouter } from '@/http/router';
+import { type AppEnv, createRouter } from '@/http/router';
 import { error, IdParamsSchema, json, jsonBody } from '@/http/schemas';
 import { createExpense, deleteExpense, listExpenses, updateExpense } from './expenses.service';
 
@@ -56,10 +56,12 @@ const deleteRoute = createRoute({
   responses: { 204: { description: 'Deleted' }, 404: error('not_found') },
 });
 
-export function createExpensesRouter(db: Db): OpenAPIHono {
+export function createExpensesRouter(db: Db): OpenAPIHono<AppEnv> {
   const router = createRouter();
   router.openapi(listRoute, (c) => c.json(listExpenses(db, c.req.valid('query')), 200));
-  router.openapi(createExpenseRoute, (c) => c.json(createExpense(db, c.req.valid('json')), 201));
+  router.openapi(createExpenseRoute, (c) =>
+    c.json(createExpense(db, c.get('actor'), c.req.valid('json')), 201),
+  );
   router.openapi(updateRoute, (c) =>
     c.json(updateExpense(db, c.req.valid('param').id, c.req.valid('json')), 200),
   );

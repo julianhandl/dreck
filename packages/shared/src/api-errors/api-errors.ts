@@ -12,6 +12,13 @@ export const API_ERROR_CODES = [
   'estimate_locked',
   'number_taken',
   'rate_limited',
+  'forbidden',
+  'running',
+  'last_admin',
+  'email_taken',
+  'link_invalid',
+  'setup_done',
+  'user_deactivated',
   'internal_error',
 ] as const;
 

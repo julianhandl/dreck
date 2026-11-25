@@ -113,7 +113,7 @@ describe('reports', () => {
       const res = await api.app.request(
         '/api/v1/reports?from=2026-03-01&to=2026-03-31&format=csv',
         {
-          headers: { Authorization: 'Bearer test-secret-with-at-least-32-characters' },
+          headers: { Authorization: `Bearer ${api.token}` },
         },
       );
       expect(res.headers.get('content-type')).toBe('text/csv; charset=utf-8');
@@ -134,7 +134,7 @@ describe('reports', () => {
       await api.call('PATCH', '/settings', { language: 'en' });
       const res = await api.app.request('/api/v1/reports?from=2026-03-01&to=2026-03-31', {
         headers: {
-          Authorization: 'Bearer test-secret-with-at-least-32-characters',
+          Authorization: `Bearer ${api.token}`,
           Accept: 'text/csv',
         },
       });

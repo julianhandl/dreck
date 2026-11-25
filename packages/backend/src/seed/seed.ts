@@ -10,7 +10,8 @@ import { dateInTimeZone } from '@dreck/shared/time';
 import { createApp } from '@/app';
 import { openDatabase } from '@/db/db';
 import { runMigrations } from '@/db/migrations/run-migrations';
-import { loadSecret } from '@/features/auth/secret/load-secret';
+import { createApiToken } from '@/features/auth/api-tokens.service';
+import { completeSetup } from '@/features/auth/links';
 import {
   CUSTOMERS,
   DAYS_OF_HISTORY,
@@ -36,6 +37,7 @@ import {
 
 const MIGRATIONS_DIR = join(import.meta.dir, '..', '..', 'drizzle');
 const RANDOM_SEED = 20261113;
+const ADMIN = { email: 'admin@dreck.test', password: 'dreck-dev-password' };
 
 type SeedProject = Project & { weight: number; descriptions: readonly string[]; internal: boolean };
 type Call = <T>(method: string, path: string, body?: unknown) => Promise<T>;
@@ -58,13 +60,12 @@ async function seed(dir: string): Promise<void> {
     throw new Error(`${dbFile} already exists. Seed only fills a new data dir; remove it first.`);
   }
   await mkdir(dir, { recursive: true });
-  const { secret, generated } = await loadSecret(
-    { secret: process.env.DRECK_SECRET || undefined },
-    dir,
-  );
   const db = openDatabase(dbFile);
   await runMigrations(db, { migrationsFolder: MIGRATIONS_DIR });
-  const call = apiClient(createApp({ db, secret, dataDir: dir }), secret);
+  const adminId = await completeSetup(db, ADMIN);
+  const { secret } = createApiToken(db, adminId, 'seed');
+  const app = createApp({ db, dataDir: dir, port: 3000, log: () => {} });
+  const call = apiClient(app, secret);
 
   const today = dateInTimeZone(Date.now(), TIMEZONE);
   const daysAgo = (days: number): string => addDays(today, -days);
@@ -249,11 +250,7 @@ async function seed(dir: string): Promise<void> {
   console.log(
     `${customers.size} customers, ${projects.size} projects, ${timeEntryCount} time entries, ${monthly.length + oneOff.length} expenses, ${INVOICES.length} invoices, ${ESTIMATES.length} estimates`,
   );
-  console.log(
-    generated
-      ? `Login secret (also in ${join(dir, 'secret')}): ${secret}`
-      : 'Login secret: DRECK_SECRET',
-  );
+  console.log(`Login: ${ADMIN.email} / ${ADMIN.password}`);
 }
 
 /** In-process client for `/api/v1`; throws on any error response. */

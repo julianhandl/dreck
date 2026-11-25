@@ -7,7 +7,7 @@ import {
 } from '@dreck/shared/api/time-entries';
 import { createRoute, type OpenAPIHono, z } from '@hono/zod-openapi';
 import type { Db } from '@/db/db';
-import { createRouter } from '@/http/router';
+import { type AppEnv, createRouter } from '@/http/router';
 import { error, IdParamsSchema, json, jsonBody } from '@/http/schemas';
 import {
   createTimeEntry,
@@ -70,13 +70,13 @@ const deleteRoute = createRoute({
   responses: { 204: { description: 'Deleted' }, 404: error('not_found') },
 });
 
-export function createTimeEntriesRouter(db: Db): OpenAPIHono {
+export function createTimeEntriesRouter(db: Db): OpenAPIHono<AppEnv> {
   const router = createRouter();
   router.openapi(listRoute, (c) =>
     c.json(listTimeEntries(db, c.req.valid('query')).map(toTimeEntryResponse), 200),
   );
   router.openapi(createTimeEntryRoute, (c) =>
-    c.json(toTimeEntryResponse(createTimeEntry(db, c.req.valid('json'))), 201),
+    c.json(toTimeEntryResponse(createTimeEntry(db, c.get('actor'), c.req.valid('json'))), 201),
   );
   router.openapi(updateRoute, (c) =>
     c.json(

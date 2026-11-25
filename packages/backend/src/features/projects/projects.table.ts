@@ -18,6 +18,7 @@ export const projects = sqliteTable(
     budgetIncludesExpenses: integer('budget_includes_expenses', { mode: 'boolean' })
       .notNull()
       .default(false),
+    userBudgetMonthly: integer('user_budget_monthly', { mode: 'boolean' }).notNull().default(false),
   },
   (t) => [
     uniqueIndex('projects_customer_name_unique').on(t.customerId, sql`lower(${t.name})`),

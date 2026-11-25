@@ -5,6 +5,34 @@ exports[`openapi.json snapshot 1`] = `
   "components": {
     "parameters": {},
     "schemas": {
+      "ApiToken": {
+        "properties": {
+          "createdAt": {
+            "format": "date-time",
+            "type": "string",
+          },
+          "id": {
+            "type": "integer",
+          },
+          "lastUsedAt": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null",
+            ],
+          },
+          "name": {
+            "type": "string",
+          },
+        },
+        "required": [
+          "id",
+          "name",
+          "createdAt",
+          "lastUsedAt",
+        ],
+        "type": "object",
+      },
       "Budget": {
         "oneOf": [
           {
@@ -64,6 +92,53 @@ exports[`openapi.json snapshot 1`] = `
             "type": "null",
           },
         ],
+      },
+      "ChangePassword": {
+        "properties": {
+          "currentPassword": {
+            "type": "string",
+          },
+          "newPassword": {
+            "maxLength": 256,
+            "minLength": 15,
+            "type": "string",
+          },
+        },
+        "required": [
+          "currentPassword",
+          "newPassword",
+        ],
+        "type": "object",
+      },
+      "CreateApiToken": {
+        "properties": {
+          "name": {
+            "maxLength": 100,
+            "minLength": 1,
+            "type": "string",
+          },
+        },
+        "required": [
+          "name",
+        ],
+        "type": "object",
+      },
+      "CreatedApiToken": {
+        "properties": {
+          "secret": {
+            "description": "Shown once",
+            "example": "dreck_…",
+            "type": "string",
+          },
+          "token": {
+            "$ref": "#/components/schemas/ApiToken",
+          },
+        },
+        "required": [
+          "token",
+          "secret",
+        ],
+        "type": "object",
       },
       "Customer": {
         "properties": {
@@ -131,6 +206,13 @@ exports[`openapi.json snapshot 1`] = `
               "estimate_locked",
               "number_taken",
               "rate_limited",
+              "forbidden",
+              "running",
+              "last_admin",
+              "email_taken",
+              "link_invalid",
+              "setup_done",
+              "user_deactivated",
               "internal_error",
             ],
             "type": "string",
@@ -361,6 +443,19 @@ exports[`openapi.json snapshot 1`] = `
         ],
         "type": "object",
       },
+      "Forgot": {
+        "properties": {
+          "email": {
+            "format": "email",
+            "maxLength": 254,
+            "type": "string",
+          },
+        },
+        "required": [
+          "email",
+        ],
+        "type": "object",
+      },
       "Invoice": {
         "properties": {
           "customerId": {
@@ -532,6 +627,67 @@ exports[`openapi.json snapshot 1`] = `
         ],
         "type": "object",
       },
+      "LinkInfo": {
+        "properties": {
+          "email": {
+            "description": "null for setup",
+            "format": "email",
+            "maxLength": 254,
+            "type": [
+              "string",
+              "null",
+            ],
+          },
+        },
+        "required": [
+          "email",
+        ],
+        "type": "object",
+      },
+      "Me": {
+        "properties": {
+          "email": {
+            "type": "string",
+          },
+          "id": {
+            "type": "integer",
+          },
+          "language": {
+            "enum": [
+              "de",
+              "en",
+              null,
+            ],
+            "type": [
+              "string",
+              "null",
+            ],
+          },
+          "name": {
+            "type": "string",
+          },
+          "role": {
+            "enum": [
+              "admin",
+              "manager",
+              "member",
+            ],
+            "type": "string",
+          },
+          "teamUi": {
+            "type": "boolean",
+          },
+        },
+        "required": [
+          "id",
+          "name",
+          "email",
+          "role",
+          "language",
+          "teamUi",
+        ],
+        "type": "object",
+      },
       "Project": {
         "properties": {
           "archived": {
@@ -570,6 +726,34 @@ exports[`openapi.json snapshot 1`] = `
           "archived",
           "budget",
           "tasks",
+        ],
+        "type": "object",
+      },
+      "RedeemLink": {
+        "properties": {
+          "email": {
+            "description": "Required for purpose setup only",
+            "format": "email",
+            "maxLength": 254,
+            "type": "string",
+          },
+          "password": {
+            "maxLength": 256,
+            "minLength": 15,
+            "type": "string",
+          },
+          "purpose": {
+            "enum": [
+              "setup",
+              "invite",
+              "reset",
+            ],
+            "type": "string",
+          },
+        },
+        "required": [
+          "purpose",
+          "password",
         ],
         "type": "object",
       },
@@ -846,6 +1030,17 @@ exports[`openapi.json snapshot 1`] = `
         ],
         "type": "object",
       },
+      "SetupStatus": {
+        "properties": {
+          "required": {
+            "type": "boolean",
+          },
+        },
+        "required": [
+          "required",
+        ],
+        "type": "object",
+      },
       "Task": {
         "properties": {
           "archived": {
@@ -949,10 +1144,41 @@ exports[`openapi.json snapshot 1`] = `
         ],
         "type": "object",
       },
+      "UpdateMe": {
+        "additionalProperties": false,
+        "properties": {
+          "currentPassword": {
+            "description": "Required when the email changes",
+            "type": "string",
+          },
+          "email": {
+            "format": "email",
+            "maxLength": 254,
+            "type": "string",
+          },
+          "language": {
+            "enum": [
+              "de",
+              "en",
+              null,
+            ],
+            "type": [
+              "string",
+              "null",
+            ],
+          },
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string",
+          },
+        },
+        "type": "object",
+      },
     },
     "securitySchemes": {
       "Bearer": {
-        "description": "The instance secret",
+        "description": "Personal API token (dreck_…), created on the page “My account”",
         "scheme": "bearer",
         "type": "http",
       },
@@ -969,6 +1195,168 @@ exports[`openapi.json snapshot 1`] = `
   },
   "openapi": "3.1.0",
   "paths": {
+    "/auth/forgot": {
+      "post": {
+        "description": "Always 204, so the response does not reveal whether the email exists.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Forgot",
+              },
+            },
+          },
+          "required": true,
+        },
+        "responses": {
+          "204": {
+            "description": "Accepted",
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error",
+                },
+              },
+            },
+            "description": "validation_failed",
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error",
+                },
+              },
+            },
+            "description": "rate_limited, see Retry-After",
+          },
+        },
+        "security": [],
+        "summary": "Write a reset link for an active Admin to the server log",
+      },
+    },
+    "/auth/links/{token}": {
+      "get": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "type": "string",
+            },
+          },
+          {
+            "in": "query",
+            "name": "purpose",
+            "required": true,
+            "schema": {
+              "enum": [
+                "setup",
+                "invite",
+                "reset",
+              ],
+              "type": "string",
+            },
+          },
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LinkInfo",
+                },
+              },
+            },
+            "description": "Link is valid",
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error",
+                },
+              },
+            },
+            "description": "link_invalid",
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error",
+                },
+              },
+            },
+            "description": "setup_done",
+          },
+        },
+        "security": [],
+        "summary": "Check a link and return the email of its user",
+      },
+      "post": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "type": "string",
+            },
+          },
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RedeemLink",
+              },
+            },
+          },
+          "required": true,
+        },
+        "responses": {
+          "204": {
+            "description": "Link redeemed, session cookie set",
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error",
+                },
+              },
+            },
+            "description": "validation_failed",
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error",
+                },
+              },
+            },
+            "description": "link_invalid",
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error",
+                },
+              },
+            },
+            "description": "email_taken or setup_done",
+          },
+        },
+        "security": [],
+        "summary": "Redeem a link: set the password and receive the session cookie",
+      },
+    },
     "/auth/login": {
       "post": {
         "requestBody": {
@@ -976,11 +1364,17 @@ exports[`openapi.json snapshot 1`] = `
             "application/json": {
               "schema": {
                 "properties": {
+                  "email": {
+                    "format": "email",
+                    "maxLength": 254,
+                    "type": "string",
+                  },
                   "password": {
                     "type": "string",
                   },
                 },
                 "required": [
+                  "email",
                   "password",
                 ],
                 "type": "object",
@@ -1015,7 +1409,7 @@ exports[`openapi.json snapshot 1`] = `
           },
         },
         "security": [],
-        "summary": "Log in with the instance secret and receive the session cookie",
+        "summary": "Log in with email and password and receive the session cookie",
       },
     },
     "/auth/logout": {
@@ -1026,7 +1420,56 @@ exports[`openapi.json snapshot 1`] = `
           },
         },
         "security": [],
-        "summary": "Delete the session cookie",
+        "summary": "Delete the session and the session cookie",
+      },
+    },
+    "/auth/setup": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SetupStatus",
+                },
+              },
+            },
+            "description": "Setup status",
+          },
+        },
+        "security": [],
+        "summary": "Whether the instance still needs its setup",
+      },
+    },
+    "/auth/setup/link": {
+      "post": {
+        "responses": {
+          "204": {
+            "description": "Setup link written to the log",
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error",
+                },
+              },
+            },
+            "description": "setup_done",
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error",
+                },
+              },
+            },
+            "description": "rate_limited, see Retry-After",
+          },
+        },
+        "security": [],
+        "summary": "Write a new setup link to the server log",
       },
     },
     "/backup": {
@@ -2359,6 +2802,195 @@ exports[`openapi.json snapshot 1`] = `
           },
         },
         "summary": "Change an invoice",
+      },
+    },
+    "/me": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Me",
+                },
+              },
+            },
+            "description": "The logged-in user",
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error",
+                },
+              },
+            },
+            "description": "unauthorized",
+          },
+        },
+        "summary": "The logged-in user",
+      },
+      "patch": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateMe",
+              },
+            },
+          },
+          "required": true,
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Me",
+                },
+              },
+            },
+            "description": "The changed user",
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error",
+                },
+              },
+            },
+            "description": "Invalid input, missing or wrong \`currentPassword\`",
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error",
+                },
+              },
+            },
+            "description": "email_taken",
+          },
+        },
+        "summary": "Change the own profile; a new email needs \`currentPassword\`",
+      },
+    },
+    "/me/password": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangePassword",
+              },
+            },
+          },
+          "required": true,
+        },
+        "responses": {
+          "204": {
+            "description": "Changed",
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error",
+                },
+              },
+            },
+            "description": "Invalid input or wrong \`currentPassword\`",
+          },
+        },
+        "summary": "Change the own password; all other sessions are deleted, tokens stay",
+      },
+    },
+    "/me/tokens": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ApiToken",
+                  },
+                  "type": "array",
+                },
+              },
+            },
+            "description": "API tokens without secrets",
+          },
+        },
+        "summary": "List the own API tokens, newest first",
+      },
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateApiToken",
+              },
+            },
+          },
+          "required": true,
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatedApiToken",
+                },
+              },
+            },
+            "description": "The token and its secret",
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error",
+                },
+              },
+            },
+            "description": "Invalid input",
+          },
+        },
+        "summary": "Create an API token; the secret is shown once",
+      },
+    },
+    "/me/tokens/{id}": {
+      "delete": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "example": 1,
+              "exclusiveMinimum": 0,
+              "type": "integer",
+            },
+          },
+        ],
+        "responses": {
+          "204": {
+            "description": "Revoked",
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error",
+                },
+              },
+            },
+            "description": "not_found",
+          },
+        },
+        "summary": "Revoke an own API token",
       },
     },
     "/projects": {

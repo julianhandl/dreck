@@ -1,5 +1,5 @@
 import type { Database } from 'bun:sqlite';
-import { readdir, rm, stat } from 'node:fs/promises';
+import { chmod, readdir, rm, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { BunSQLiteDatabase } from 'drizzle-orm/bun-sqlite';
 import { migrate } from 'drizzle-orm/bun-sqlite/migrator';
@@ -43,6 +43,7 @@ export async function runMigrations(
     const backupPath = join(backupDir, `${BACKUP_PREFIX}${lastAppliedTag}.db`);
     await rm(backupPath, { force: true });
     db.$client.run('VACUUM INTO ?', [backupPath]);
+    await chmod(backupPath, 0o600);
     await removeOldBackups(backupDir);
   }
 

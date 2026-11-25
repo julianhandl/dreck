@@ -1,3 +1,4 @@
+import type { Actor } from '@dreck/shared/access';
 import { desc, eq } from 'drizzle-orm';
 import type { Db } from '@/db/db';
 import { type EntryFilter, entryFilter } from '@/features/entry-filter';
@@ -6,7 +7,7 @@ import { requireNotInvoiced } from '@/features/time-entries/time-entries.service
 import { ApiError } from '@/http/api-error';
 import { type Expense, expenses } from './expenses.table';
 
-type ExpenseInput = Omit<Expense, 'id' | 'invoiceItemId'>;
+type ExpenseInput = Omit<Expense, 'id' | 'invoiceItemId' | 'userId'>;
 
 /** Expenses by `date` descending, newest first within a day. */
 export function listExpenses(db: Db, filter: EntryFilter): Expense[] {
@@ -18,9 +19,13 @@ export function listExpenses(db: Db, filter: EntryFilter): Expense[] {
     .all();
 }
 
-export function createExpense(db: Db, input: ExpenseInput): Expense {
+export function createExpense(db: Db, actor: Actor, input: ExpenseInput): Expense {
   requireProject(db, input.projectId);
-  return db.insert(expenses).values(input).returning().get();
+  return db
+    .insert(expenses)
+    .values({ ...input, userId: actor.id })
+    .returning()
+    .get();
 }
 
 /** Changes an Expense; `409 invoiced` while it is part of an Invoice. */

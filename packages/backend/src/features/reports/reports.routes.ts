@@ -2,7 +2,7 @@ import { ReportQuerySchema, ReportSchema } from '@dreck/shared/api/reports';
 import { createRoute, type OpenAPIHono, z } from '@hono/zod-openapi';
 import type { Db } from '@/db/db';
 import { getSettings } from '@/features/settings/settings.service';
-import { createRouter } from '@/http/router';
+import { type AppEnv, createRouter } from '@/http/router';
 import { error } from '@/http/schemas';
 import { reportCsv } from './csv/report-csv';
 import { buildReport, loadReportLines } from './reports.service';
@@ -29,7 +29,7 @@ const reportRoute = createRoute({
   },
 });
 
-export function createReportsRouter(db: Db): OpenAPIHono {
+export function createReportsRouter(db: Db): OpenAPIHono<AppEnv> {
   const router = createRouter();
   router.openapi(reportRoute, (c) => {
     const { format, ...filter } = c.req.valid('query');

@@ -579,6 +579,14 @@ export const de = {
     estimate_locked: 'Gesendete und entschiedene Angebote lassen sich nicht ändern.',
     number_taken: 'Diese Rechnungsnummer ist schon vergeben.',
     rate_limited: 'Zu viele Fehlversuche. Bitte kurz warten.',
+    forbidden: 'Dafür fehlen dir die Rechte.',
+    running: 'Dieser Eintrag läuft gerade. Ändern geht erst nach dem Stopp.',
+    last_admin:
+      'Der letzte aktive Admin lässt sich weder deaktivieren noch herabstufen. Mach zuerst einen anderen User zum Admin.',
+    email_taken: 'Diese E-Mail hat schon ein anderer User.',
+    link_invalid: 'Dieser Link funktioniert nicht mehr.',
+    setup_done: 'Dreck ist schon eingerichtet. Melde dich an.',
+    user_deactivated: 'Der User ist deaktiviert. Reaktiviere ihn zuerst.',
     internal_error: 'Unerwarteter Fehler. Bitte erneut versuchen.',
   } satisfies Record<ApiErrorCode, string>,
   csv: {

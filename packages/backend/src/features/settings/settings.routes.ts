@@ -1,7 +1,7 @@
 import { SettingsSchema, UpdateSettingsSchema } from '@dreck/shared/api/settings';
 import { createRoute, type OpenAPIHono } from '@hono/zod-openapi';
 import type { Db } from '@/db/db';
-import { createRouter } from '@/http/router';
+import { type AppEnv, createRouter } from '@/http/router';
 import { error, json, jsonBody } from '@/http/schemas';
 import { getSettingsResponse, updateSettings } from './settings.service';
 
@@ -25,7 +25,7 @@ const patchRoute = createRoute({
   },
 });
 
-export function createSettingsRouter(db: Db): OpenAPIHono {
+export function createSettingsRouter(db: Db): OpenAPIHono<AppEnv> {
   const router = createRouter();
   router.openapi(getRoute, (c) => c.json(getSettingsResponse(db), 200));
   router.openapi(patchRoute, (c) => c.json(updateSettings(db, c.req.valid('json')), 200));

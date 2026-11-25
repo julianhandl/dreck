@@ -22,6 +22,7 @@ type TimeEntry = {
   hourlyRateMinor: number;
   hourlyRateOverridden: boolean;
   invoiceItemId: number | null;
+  userId?: number;
 };
 
 async function create(body: Record<string, unknown>): Promise<TimeEntry> {
@@ -49,6 +50,7 @@ describe('time entries', () => {
       hourlyRateMinor: 9000,
       hourlyRateOverridden: false,
       invoiceItemId: null,
+      userId: 1, // not in the API schema yet; the row leaks through for now
     });
   });
 

@@ -5,7 +5,7 @@ import {
 } from '@dreck/shared/api/customers';
 import { createRoute, type OpenAPIHono, z } from '@hono/zod-openapi';
 import type { Db } from '@/db/db';
-import { createRouter } from '@/http/router';
+import { type AppEnv, createRouter } from '@/http/router';
 import { error, IdParamsSchema, json, jsonBody } from '@/http/schemas';
 import { createCustomer, deleteCustomer, listCustomers, updateCustomer } from './customers.service';
 
@@ -53,7 +53,7 @@ const deleteRoute = createRoute({
   },
 });
 
-export function createCustomersRouter(db: Db): OpenAPIHono {
+export function createCustomersRouter(db: Db): OpenAPIHono<AppEnv> {
   const router = createRouter();
   router.openapi(listRoute, (c) => c.json(listCustomers(db), 200));
   router.openapi(createCustomerRoute, (c) => c.json(createCustomer(db, c.req.valid('json')), 201));
