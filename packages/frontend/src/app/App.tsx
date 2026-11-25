@@ -1,5 +1,6 @@
 import type { ReactElement } from 'react';
 import { BrowserRouter, Route, Routes } from 'react-router';
+import { AccountPage } from '@/features/account/AccountPage';
 import { EstimateDetailPage } from '@/features/estimates/EstimateDetailPage';
 import { EstimateFormPage } from '@/features/estimates/EstimateFormPage';
 import { EstimatesPage } from '@/features/estimates/EstimatesPage';
@@ -9,12 +10,15 @@ import { InvoiceDetailPage } from '@/features/invoices/InvoiceDetailPage';
 import { InvoiceFormPage } from '@/features/invoices/InvoiceFormPage';
 import { InvoicesPage } from '@/features/invoices/InvoicesPage';
 import { NewInvoicePage } from '@/features/invoices/NewInvoicePage';
+import { ForgotPage } from '@/features/login/ForgotPage';
+import { LinkPage } from '@/features/login/LinkPage';
 import { LoginDialog } from '@/features/login/LoginDialog';
 import { CustomerFormPage } from '@/features/projects/CustomerFormPage';
 import { ProjectDetailPage } from '@/features/projects/ProjectDetailPage';
 import { ProjectFormPage } from '@/features/projects/ProjectFormPage';
 import { ProjectsPage } from '@/features/projects/ProjectsPage';
 import { ReportsPage } from '@/features/reports/ReportsPage';
+import { SessionProvider } from '@/features/session/SessionProvider';
 import { DefaultTasksPage } from '@/features/settings/DefaultTasksPage';
 import { SettingsPage } from '@/features/settings/SettingsPage';
 import { TimePage } from '@/features/time/TimePage';
@@ -24,15 +28,41 @@ import { AppLayout } from './layout/AppLayout';
 import { NotFoundPage } from './NotFoundPage';
 
 /**
- * Root of the SPA: settings, i18n, login dialog, routing and the page frame.
+ * Root of the SPA: public link pages (browser language, no auth), otherwise session,
+ * settings, i18n, login dialog, routing and the page frame.
  * @example <App />
  */
 export function App(): ReactElement {
   return (
-    <SettingsProvider>
-      <I18nProvider>
-        <LoginDialog />
-        <BrowserRouter>
+    <BrowserRouter>
+      <Routes>
+        <Route path="setup/:token" element={<PublicPage page={<LinkPage purpose="setup" />} />} />
+        <Route path="invite/:token" element={<PublicPage page={<LinkPage purpose="invite" />} />} />
+        <Route path="reset/:token" element={<PublicPage page={<LinkPage purpose="reset" />} />} />
+        <Route path="forgot" element={<PublicPage page={<ForgotPage />} />} />
+        <Route path="*" element={<ProtectedApp />} />
+      </Routes>
+    </BrowserRouter>
+  );
+}
+
+type PublicPageProps = {
+  /** The page; it loads nothing with auth. */
+  page: ReactElement;
+};
+
+/** A page outside session and settings: browser language, no request with auth. */
+function PublicPage({ page }: PublicPageProps): ReactElement {
+  return <I18nProvider>{page}</I18nProvider>;
+}
+
+/** Everything behind the login: session, settings, i18n, login dialog and the page frame. */
+function ProtectedApp(): ReactElement {
+  return (
+    <SessionProvider>
+      <SettingsProvider>
+        <I18nProvider>
+          <LoginDialog />
           <Routes>
             <Route element={<AppLayout />}>
               <Route index element={<TimePage />} />
@@ -52,13 +82,14 @@ export function App(): ReactElement {
               <Route path="invoices/new" element={<NewInvoicePage />} />
               <Route path="invoices/:invoiceId" element={<InvoiceDetailPage />} />
               <Route path="invoices/:invoiceId/edit" element={<InvoiceFormPage />} />
+              <Route path="account" element={<AccountPage />} />
               <Route path="settings" element={<SettingsPage />} />
               <Route path="settings/tasks" element={<DefaultTasksPage />} />
               <Route path="*" element={<NotFoundPage />} />
             </Route>
           </Routes>
-        </BrowserRouter>
-      </I18nProvider>
-    </SettingsProvider>
+        </I18nProvider>
+      </SettingsProvider>
+    </SessionProvider>
   );
 }

@@ -1,4 +1,5 @@
 import { useLocation } from 'react-router';
+import { useSession } from '@/features/session/useSession';
 import { useI18n } from '@/i18n/useI18n';
 
 export type NavItem = {
@@ -11,6 +12,8 @@ export type NavItem = {
 export type NavItems = {
   /** The screens in navigation order; also the swipe order on mobile. */
   items: NavItem[];
+  /** The name of the user, linking to the account page; not a swipe target. */
+  account: NavItem;
   /** Screen of the current URL, `undefined` e.g. on "Seite nicht gefunden". */
   current: NavItem | undefined;
 };
@@ -18,6 +21,7 @@ export type NavItems = {
 /** Screens of the top bar and the one the current URL belongs to. */
 export function useNavItems(): NavItems {
   const { messages } = useI18n();
+  const { me } = useSession();
   const { pathname } = useLocation();
   const items: NavItem[] = [
     { to: '/', label: messages.nav.time, end: true },
@@ -28,8 +32,9 @@ export function useNavItems(): NavItems {
     { to: '/invoices', label: messages.nav.invoices, end: false },
     { to: '/settings', label: messages.nav.settings, end: false },
   ];
-  const current = items.find((item) =>
+  const account: NavItem = { to: '/account', label: me.name, end: false };
+  const current = [...items, account].find((item) =>
     item.end ? pathname === item.to : pathname === item.to || pathname.startsWith(`${item.to}/`),
   );
-  return { items, current };
+  return { items, account, current };
 }

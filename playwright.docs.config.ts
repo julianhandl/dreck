@@ -1,7 +1,6 @@
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { defineConfig } from '@playwright/test';
-import { E2E_SECRET } from './e2e/support/secret';
 
 const PORT = 4174;
 const BASE_URL = `http://localhost:${PORT}`;
@@ -26,7 +25,6 @@ export default defineConfig({
       `bun packages/backend/dist/server.js --data-dir ${DATA_DIR} --port ${PORT}`,
     ].join(' && '),
     url: `${BASE_URL}/api/health`,
-    env: { DRECK_SECRET: E2E_SECRET },
     timeout: 300_000,
     // DOCS_REUSE=1 for a server started by hand while developing the scenes
     reuseExistingServer: Boolean(process.env.DOCS_REUSE),

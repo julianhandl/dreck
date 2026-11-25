@@ -82,8 +82,9 @@ export function invoiceStart(catalog: Catalog, projectId: number | null): Invoic
  * items the uninvoiced Time Entries and Expenses become; creates the draft and opens it.
  */
 export function useNewInvoice(catalog: Catalog, start: InvoiceStart): NewInvoice {
-  const { language, messages } = useI18n();
-  const { roundingMinutes } = useSettings();
+  const { messages } = useI18n();
+  // Import texts are document text: always the instance language (E76)
+  const { language, roundingMinutes } = useSettings();
   const today = useToday();
   const navigate = useNavigate();
 

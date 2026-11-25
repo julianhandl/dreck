@@ -9,6 +9,8 @@ type SubmitOptions<V> = {
   fields?: Partial<Record<ApiErrorCode, string>>;
   /** Client-side check before the call: field name → UI text; empty object = valid. */
   validate?: (values: V) => Record<string, string>;
+  /** Skip the reload of the queries after success, e.g. when the page leaves anyway. */
+  keepQueries?: boolean;
 };
 
 export type Submit<V> = {
@@ -34,7 +36,7 @@ export type Submit<V> = {
  */
 export function useSubmit<V>(
   action: (values: V) => Promise<void>,
-  { fields = {}, validate }: SubmitOptions<V> = {},
+  { fields = {}, validate, keepQueries = false }: SubmitOptions<V> = {},
 ): Submit<V> {
   const { messages } = useI18n();
   const lastValues = useRef<V>(null);
@@ -70,7 +72,7 @@ export function useSubmit<V>(
     setFormError(null);
     try {
       await action(values);
-      invalidateQueries();
+      if (!keepQueries) invalidateQueries();
     } catch (error) {
       if (error instanceof NetworkError) setOffline(true);
       else if (error instanceof ApiError) {

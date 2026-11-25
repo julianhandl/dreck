@@ -9,7 +9,6 @@ import {
   test,
 } from '@playwright/test';
 import { startTimer } from './support/api';
-import { E2E_SECRET } from './support/secret';
 
 /**
  * Generates the screenshots of docs/*.md against the seeded instance (`bun run docs:screenshots`).
@@ -18,6 +17,8 @@ import { E2E_SECRET } from './support/secret';
  */
 
 const OUT = 'docs/img';
+// Created by the seed (packages/backend/src/seed/seed.ts)
+const SEED_ADMIN = { email: 'admin@dreck.test', password: 'dreck-dev-password' };
 const API = '/api/v1';
 const HOUR_MS = 3600 * 1000;
 // Modal dialogs only: the open project picker is a dialog as well
@@ -133,7 +134,8 @@ test('Getting started: sign in', async () => {
   const login = page.getByRole('dialog', { name: 'Sign in' });
   await expect(login).toBeVisible();
   await shot(login, 'login');
-  await login.getByLabel('Password').fill(E2E_SECRET);
+  await login.getByLabel('Email').fill(SEED_ADMIN.email);
+  await login.getByLabel(/^Password \*$/).fill(SEED_ADMIN.password);
   await login.getByRole('button', { name: 'Sign in' }).click();
   await expect(login).toBeHidden();
 

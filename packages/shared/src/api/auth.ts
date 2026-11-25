@@ -18,11 +18,15 @@ const LinkPurposeSchema = z.enum(LINK_PURPOSES);
 
 export const SetupStatusSchema = z.object({ required: z.boolean() }).openapi('SetupStatus');
 
+export type SetupStatus = z.infer<typeof SetupStatusSchema>;
+
 export const LinkQuerySchema = z.object({ purpose: LinkPurposeSchema });
 
 export const LinkInfoSchema = z
   .object({ email: EmailSchema.nullable().openapi({ description: 'null for setup' }) })
   .openapi('LinkInfo');
+
+export type LinkInfo = z.infer<typeof LinkInfoSchema>;
 
 export const RedeemLinkSchema = z
   .object({

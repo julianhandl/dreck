@@ -24,7 +24,6 @@ export type SettingsPage = {
   invoicing: Record<InvoicingField, string>;
   saved: boolean;
   submit: Submit<null>;
-  logout: Submit<null>;
   handleLanguageChange: (value: Language) => void;
   handleTimezoneChange: (value: string) => void;
   handleCurrencyChange: (value: string) => void;
@@ -42,7 +41,7 @@ export type InvoicingField =
   | 'defaultInvoiceNotes'
   | 'defaultEstimateNotes';
 
-/** Form state of the settings screen plus logout. */
+/** Form state of the settings screen. */
 export function useSettingsPage(): SettingsPage {
   const settings = useSettings();
   const { messages } = useI18n();
@@ -116,11 +115,6 @@ export function useSettingsPage(): SettingsPage {
     },
   );
 
-  const logout = useSubmit(async () => {
-    await api.post('/auth/logout');
-    window.location.reload();
-  });
-
   // Any edit hides "Gespeichert."
   function edit<T>(setter: (value: T) => void): (value: T) => void {
     return (value) => {
@@ -140,7 +134,6 @@ export function useSettingsPage(): SettingsPage {
     invoicing,
     saved,
     submit,
-    logout,
     handleLanguageChange: edit(setLanguage),
     handleTimezoneChange: edit(setTimezone),
     handleCurrencyChange: edit((value: string) => setCurrency(value.trim().toUpperCase())),

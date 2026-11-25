@@ -1,17 +1,22 @@
 import { expect, test as setup } from '@playwright/test';
-import { E2E_SECRET } from './support/secret';
+import { ADMIN } from './support/credentials';
+import { readLink } from './support/log';
+import { PASSWORD } from './support/ui';
 
-const AUTH_FILE = 'e2e/.auth/session.json';
+const AUTH_FILE = 'e2e/.auth/admin.json';
 
 // Settings every other test relies on: EUR, Default Hourly Rate 80,00 €, Rounding 15 minutes
 setup('Login, Onboarding und Einstellungen', async ({ page }) => {
+  // No login yet: the app shows the setup page with the way to the link in the server log
   await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'Willkommen bei Dreck', level: 1 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Wie startest du Dreck?' })).toBeVisible();
+  await expect(page.getByText('SETUP LINK').first()).toBeVisible();
 
-  // The first request gets a 401 and opens the login dialog over the page
-  const login = page.getByRole('dialog', { name: 'Anmelden' });
-  await login.getByLabel('Passwort').fill(E2E_SECRET);
-  await login.getByRole('button', { name: 'Anmelden' }).click();
-  await expect(login).toBeHidden();
+  await page.goto(await readLink('setup'));
+  await page.getByLabel('E-Mail').fill(ADMIN.email);
+  await page.getByLabel(PASSWORD).fill(ADMIN.password);
+  await page.getByRole('button', { name: 'Login anlegen und loslegen' }).click();
 
   // A fresh instance without Customer starts with the onboarding
   await expect(page.getByRole('heading', { name: 'Willkommen bei Dreck' })).toBeVisible();

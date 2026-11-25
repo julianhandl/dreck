@@ -19,11 +19,166 @@ export const de = {
   },
   login: {
     title: 'Anmelden',
-    hint: 'Füge das Passwort aus dem Log ein.',
     httpsOnly:
       'Nur über HTTPS nutzbar. Ohne HTTPS bleibt die Anmeldung nicht bestehen. Öffne Dreck über https:// oder richte HTTPS ein, z. B. mit Caddy wie in der README.',
+    email: 'E-Mail',
     password: 'Passwort',
     submit: 'Anmelden',
+    forgotLink: 'Passwort vergessen?',
+    wrong: 'E-Mail oder Passwort stimmt nicht.',
+    setup: {
+      title: 'Willkommen bei Dreck',
+      intro:
+        'Leg zuerst dein Login an. Den Link dafür schreibt Dreck nur in seinen Log, damit niemand sonst dein Dreck übernehmen kann.',
+      whatIsLog:
+        'Der Log ist die Textausgabe des Containers, in dem Dreck läuft. Such dort nach SETUP LINK und öffne den Link darunter in diesem Browser.',
+      newestBottom: 'Nur der neueste Link funktioniert. Er steht ganz unten.',
+      noLink: 'Kein Link im Log, oder er funktioniert nicht?',
+      noLinkProxy: [
+        'Läuft Dreck hinter einem Proxy, auf einem anderen Port oder per LAN-IP? Setz ',
+        ' auf die Adresse, unter der du Dreck öffnest.',
+      ],
+      writeLink: 'Neuen Link in den Log schreiben',
+      linkWritten:
+        'Erledigt. Der neue Link steht jetzt ganz unten im Log. Ältere Links funktionieren nicht mehr.',
+      stepWhere: 'Wie startest du Dreck?',
+      stepOpen: 'So öffnest du den Log',
+      lookLike: 'So sieht es im Log aus',
+      lookLikeHint: 'Das hier ist ein Beispiel. Dein Link ist ein anderer.',
+      stepBrowser: 'Link im Browser öffnen',
+      stepBrowserBody:
+        'Markier den Link im Log und kopier ihn. Klick oben in die Adresszeile deines Browsers, füg den Link ein und drück Enter.',
+      browserMock: 'So geht es: Adresszeile anklicken, Link einfügen, Enter drücken.',
+      browserPhases: [
+        'Adresszeile anklicken',
+        'Link einfügen: Strg+V, am Mac ⌘+V',
+        'Enter drücken',
+        'Dreck zeigt das Formular',
+      ],
+      pasteKey: 'Strg+V',
+      pause: 'Animation anhalten',
+      play: 'Animation abspielen',
+    },
+    logExample: {
+      setup: [
+        'SETUP LINK - open this link in your browser to create your login. Only the newest link works:',
+        'http://localhost:3000/setup/Xy7…',
+      ],
+      reset: [
+        'RESET LINK - open this link in your browser to set a new password. Valid for 1 hour, once:',
+        'http://localhost:3000/reset/Xy7…',
+      ],
+    },
+    logHelp: {
+      title: 'So öffnest du den Log',
+      copy: 'Kopieren',
+      copied: 'Kopiert',
+      copyFailed: 'Kopieren geht hier nicht. Markier den Befehl und kopier ihn von Hand.',
+      desktop: {
+        title: 'Docker Desktop',
+        body: 'Öffne Docker Desktop. Klick links auf „Containers“, dann auf „dreck“ und oben auf „Logs“.',
+        started: 'In Docker Desktop mit „Run“ gestartet, Image:',
+      },
+      run: {
+        title: 'Terminal (docker run)',
+        body: 'Öffne ein Terminal. Unter Windows geht PowerShell oder dein WSL-Terminal. Gib ein:',
+        otherName: 'Heißt dein Container anders? Dieser Befehl zeigt alle Namen:',
+        started: 'Im Terminal gestartet mit:',
+      },
+      compose: {
+        title: 'Docker Compose',
+        body: 'Öffne ein Terminal im Ordner mit der Datei compose.yaml und gib ein:',
+        started: 'Mit einer Datei compose.yaml gestartet durch:',
+      },
+      kubernetes: {
+        title: 'Kubernetes',
+        body: 'Namespace und Name des Deployments stehen in deinem Manifest:',
+        started: 'Als Deployment gestartet, Image:',
+      },
+    },
+    form: {
+      title: 'Login anlegen',
+      intro: 'Damit meldest du dich ab jetzt bei Dreck an.',
+      email: 'E-Mail',
+      emailHint: 'Wird nicht geprüft und bekommt keine Mails. Sie ist nur dein Login.',
+      password: 'Passwort',
+      passwordRule: 'Mindestens 15 Zeichen. Ein kurzer Satz ist leicht zu merken.',
+      showPassword: 'Passwort anzeigen',
+      submit: 'Login anlegen und loslegen',
+      errorEmail: 'Gib eine E-Mail an, z. B. name@example.com.',
+      errorShort: 'Zu kurz: mindestens 15 Zeichen.',
+      errorLong: 'Zu lang: höchstens 256 Zeichen.',
+    },
+    invite: {
+      title: 'Einladung annehmen',
+      intro: 'Leg dein Passwort fest. Danach bist du angemeldet.',
+      submit: 'Passwort speichern und anmelden',
+    },
+    expired: {
+      title: 'Dieser Link funktioniert nicht mehr',
+      setupBody:
+        'Nur der neueste Setup-Link funktioniert. Vielleicht wurde Dreck neu gestartet oder schon ein neuerer Link erzeugt.',
+      resetBody:
+        'Ein Link zum Zurücksetzen gilt 1 Stunde und nur einmal. Fordere einfach einen neuen an.',
+      inviteBody:
+        'Eine Einladung gilt 7 Tage und nur einmal. Bitte einen Admin um einen neuen Link.',
+      requestNew: 'Neuen Link anfordern',
+    },
+    forgot: {
+      title: 'Passwort vergessen?',
+      intro:
+        'Gib die E-Mail deines Logins ein. Bei einem Admin-Konto schreibt Dreck einen Link zum Zurücksetzen in den Log.',
+      email: 'E-Mail',
+      submit: 'Link anfordern',
+      sentTitle: 'Schau in den Log',
+      sent: 'Ist das ein Admin-Konto, steht der Link jetzt im Log des Containers. Sonst wende dich an einen Admin.',
+      sentDetails: 'Such nach RESET LINK. Der Link gilt 1 Stunde und nur einmal.',
+      back: 'Zurück zur Anmeldung',
+    },
+    reset: {
+      title: 'Neues Passwort festlegen',
+      forEmail: (email: string): string => `Für ${email}`,
+      sessions: 'Danach bist du überall sonst abgemeldet, auch auf anderen Geräten.',
+      submit: 'Passwort speichern und anmelden',
+    },
+    done: {
+      title: 'Fertig, du bist angemeldet',
+      body: (email: string): string =>
+        `Ab jetzt meldest du dich mit ${email} und deinem Passwort an.`,
+    },
+    limited: (seconds: number): string =>
+      `Zu viele Anfragen. Versuch es in ${seconds} Sekunden noch einmal.`,
+    limitedOver: 'Du kannst es jetzt noch einmal versuchen.',
+  },
+  account: {
+    title: 'Mein Konto',
+    profile: 'Profil',
+    name: 'Name',
+    email: 'E-Mail',
+    language: 'Sprache',
+    languageInstance: (language: string): string => `Wie die Instanz (${language})`,
+    role: (role: string): string => `Deine Role: ${role}`,
+    currentPassword: 'Aktuelles Passwort',
+    saveProfile: 'Profil speichern',
+    password: 'Passwort',
+    newPassword: 'Neues Passwort',
+    savePassword: 'Passwort ändern',
+    passwordSaved: 'Gespeichert. Auf allen anderen Geräten bist du jetzt abgemeldet.',
+    tokens: 'API-Tokens',
+    tokensIntro: 'Mit einem API-Token greift ein Skript mit deinen Rechten auf Dreck zu.',
+    tokenName: 'Name des Tokens',
+    newToken: 'Neuer Token',
+    tokenShownOnce: 'Wird nur jetzt angezeigt. Kopier ihn jetzt.',
+    tokenCreated: 'Erstellt',
+    tokenLastUsed: 'Zuletzt genutzt',
+    never: 'nie',
+    today: 'heute',
+    daysAgo: (n: number): string => (n === 1 ? 'vor 1 Tag' : `vor ${n} Tagen`),
+    revoke: 'Widerrufen',
+    revokeConfirm: (name: string): string =>
+      `Token „${name}“ widerrufen? Skripte damit funktionieren danach nicht mehr.`,
+    noTokens: 'Noch keine Tokens.',
+    logout: 'Abmelden',
   },
   common: {
     edit: 'Bearbeiten',
@@ -331,6 +486,8 @@ export const de = {
     saveTasks: 'Tasks speichern',
     language: 'Sprache',
     languages: { de: 'Deutsch', en: 'English' },
+    languageHint:
+      'Gilt für Rechnungen, Angebote und CSV und für alle User, die keine eigene Sprache gewählt haben.',
     timezone: 'Zeitzone',
     deviceTimezone: (zone: string): string => `Zeitzone dieses Geräts übernehmen (${zone})`,
     currency: 'Währung',
@@ -346,7 +503,6 @@ export const de = {
     save: 'Einstellungen speichern',
     data: 'Daten',
     backup: 'Backup herunterladen',
-    logout: 'Abmelden',
     invoicing: 'Rechnungen',
     senderName: 'Dein Name',
     senderNameHint: 'Name oder Firma als Absender auf Rechnungen.',
@@ -563,9 +719,12 @@ export const de = {
     nothingSaved: 'Keine Verbindung, nichts gespeichert.',
     retry: 'Erneut versuchen',
   },
+  team: {
+    roles: { admin: 'Admin', manager: 'Manager', member: 'Member' },
+  },
   errors: {
     validation_failed: 'Bitte die Eingaben prüfen.',
-    unauthorized: 'Falsches Passwort.',
+    unauthorized: 'E-Mail oder Passwort stimmt nicht.',
     not_found: 'Nicht gefunden.',
     has_dependencies: 'Wird noch verwendet, nur archivieren möglich.',
     name_taken: 'Dieser Name ist schon vergeben.',

@@ -16,7 +16,7 @@ const TIME_ZONES = Intl.supportedValuesOf('timeZone');
 
 /**
  * Settings page "Allgemein" in the two-column form layout: language, time zone, currency,
- * Default Hourly Rate, Rounding, invoicing; below backup and logout. The Default Tasks have
+ * Default Hourly Rate, Rounding, invoicing; below backup. The Default Tasks have
  * their own page.
  * @example <Route path="settings" element={<SettingsPage />} />
  */
@@ -193,15 +193,6 @@ export function SettingsPage(): ReactElement {
           <Button as="a" href="/api/v1/backup" download>
             {t.backup}
           </Button>
-          <Button
-            aria-disabled={page.logout.pending}
-            onClick={() => page.logout.handleSubmit(null)}
-          >
-            {t.logout}
-          </Button>
-        </div>
-        <div className="sm:col-start-2">
-          <FormStatus submit={page.logout} />
         </div>
       </section>
     </Page>

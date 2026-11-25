@@ -17,7 +17,7 @@ const LINK =
  */
 export function MainNav(): ReactElement {
   const { messages } = useI18n();
-  const { items, current } = useNavItems();
+  const { items, account, current } = useNavItems();
   const mobile = useMobileNav();
   const settings = items.find((item) => item.to === '/settings');
   const screens = items.filter((item) => item !== settings);
@@ -58,6 +58,15 @@ export function MainNav(): ReactElement {
                       </NavLink>
                     </li>
                   ))}
+                  <li className="mt-1 border-temp-divider border-t pt-1">
+                    <NavLink
+                      to={account.to}
+                      onClick={mobile.handleNavigate}
+                      className="flex min-h-11 items-center rounded-temp-option px-4 font-medium hover:bg-temp-band aria-[current=page]:bg-temp-selected aria-[current=page]:text-temp-on-selected"
+                    >
+                      {account.label}
+                    </NavLink>
+                  </li>
                 </ul>
               </Popover.Popup>
             </Popover.Positioner>
@@ -79,6 +88,9 @@ export function MainNav(): ReactElement {
             {settings.label}
           </NavLink>
         )}
+        <NavLink to={account.to} className={`${LINK} max-sm:hidden`}>
+          {account.label}
+        </NavLink>
       </nav>
     </header>
   );

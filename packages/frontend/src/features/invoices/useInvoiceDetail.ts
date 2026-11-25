@@ -1,10 +1,11 @@
 import type { Invoice, UpdateInvoice } from '@dreck/shared/api/invoices';
+import { messages } from '@dreck/shared/i18n';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { api } from '@/api/api-client';
 import { useToday } from '@/clock/useNow';
 import { type Submit, useSubmit } from '@/forms/useSubmit';
-import { useI18n } from '@/i18n/useI18n';
+import { useSettings } from '@/settings/useSettings';
 
 type Command = 'markSent' | 'markDraft' | 'removePayment' | 'delete';
 
@@ -30,7 +31,7 @@ export function useInvoiceDetail(invoice: Invoice): InvoiceDetail {
   const [paymentOpen, setPaymentOpen] = useState(false);
   const [paidOn, setPaidOn] = useState(today);
   const path = `/invoices/${invoice.id}`;
-  const documentTitle = `${useI18n().messages.invoices.document.title} ${invoice.number}`;
+  const documentTitle = `${messages[useSettings().language].invoices.document.title} ${invoice.number}`;
 
   useEffect(() => {
     const previous = document.title;

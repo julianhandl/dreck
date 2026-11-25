@@ -1,13 +1,15 @@
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { randomUUID } from 'node:crypto';
 import { defineConfig, devices } from '@playwright/test';
-import { E2E_SECRET } from './e2e/support/secret';
+import { DATA_DIR } from './e2e/support/data-dir';
+
+// One Admin password per run: workers inherit the environment of this main process
+process.env.E2E_ADMIN_PASSWORD ??= randomUUID();
 
 const PORT = 4173;
 const BASE_URL = `http://localhost:${PORT}`;
-// Fresh database per run; the server deletes nothing itself
-const DATA_DIR = join(tmpdir(), 'dreck-e2e');
-const AUTH_FILE = 'e2e/.auth/session.json';
+const AUTH_FILE = 'e2e/.auth/admin.json';
+// Tests that end sessions (logout, password change, reset link) run last, in their own project
+const AUTH_FLOWS = /(login|account)\.spec\.ts/;
 // Delay per action in ms, e.g. for `bun run test:e2e:headed`
 const SLOW_MO = Number(process.env.E2E_SLOW_MO ?? 0);
 
@@ -34,18 +36,27 @@ export default defineConfig({
     {
       name: 'desktop',
       use: { ...devices['Desktop Chrome'], storageState: AUTH_FILE },
+      testIgnore: AUTH_FLOWS,
       dependencies: ['setup'],
     },
     {
       name: 'mobile',
       use: { ...devices['Pixel 7'], storageState: AUTH_FILE },
+      testIgnore: AUTH_FLOWS,
       dependencies: ['setup'],
+    },
+    {
+      // Signs in by itself; leaves the Admin password as it found it
+      name: 'auth-flows',
+      testMatch: AUTH_FLOWS,
+      use: { ...devices['Desktop Chrome'] },
+      dependencies: ['desktop', 'mobile'],
     },
   ],
   webServer: {
-    command: `bun run build && rm -rf ${DATA_DIR} && bun packages/backend/dist/server.js --data-dir ${DATA_DIR} --port ${PORT}`,
+    // The server log goes through `tee`: the tests read the setup and reset links from it
+    command: `bun run build && rm -rf ${DATA_DIR} && mkdir -p ${DATA_DIR} && bun packages/backend/dist/server.js --data-dir ${DATA_DIR} --port ${PORT} 2>&1 | tee ${DATA_DIR}/server.log`,
     url: `${BASE_URL}/api/health`,
-    env: { DRECK_SECRET: E2E_SECRET },
     timeout: 120_000,
     reuseExistingServer: false,
   },

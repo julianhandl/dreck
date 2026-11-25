@@ -1,8 +1,9 @@
 import type { Estimate } from '@dreck/shared/api/estimates';
+import { messages as allMessages } from '@dreck/shared/i18n';
 import type { ReactElement } from 'react';
 import { DocumentView } from '@/features/documents/DocumentView';
 import { formatDate } from '@/format/date';
-import { useI18n } from '@/i18n/useI18n';
+import { useSettings } from '@/settings/useSettings';
 
 type EstimateDocumentProps = {
   /** The Estimate to show and print. */
@@ -10,13 +11,13 @@ type EstimateDocumentProps = {
 };
 
 /**
- * The Estimate as the Customer gets it: number, estimate date and validity around the shared
+ * The Estimate as the Customer gets it, always in the instance language (E76): number, estimate date and validity around the shared
  * document. It is the only part of the page that prints.
  * @example <EstimateDocument estimate={estimate} />
  */
 export function EstimateDocument({ estimate }: EstimateDocumentProps): ReactElement {
-  const { language, messages } = useI18n();
-  const t = messages.estimates.document;
+  const { language } = useSettings();
+  const t = allMessages[language].estimates.document;
 
   return (
     <DocumentView

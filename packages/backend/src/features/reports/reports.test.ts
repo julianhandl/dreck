@@ -130,6 +130,21 @@ describe('reports', () => {
       ]);
     });
 
+    test('T-I18N-01 CSV header stays in the instance language, whatever language the user has', async () => {
+      expect((await api.call('PATCH', '/me', { language: 'en' })).status).toBe(200);
+      const res = await api.app.request(
+        '/api/v1/reports?from=2026-03-01&to=2026-03-31&format=csv',
+        {
+          headers: { Authorization: `Bearer ${api.token}` },
+        },
+      );
+      const lines = new TextDecoder()
+        .decode(await res.arrayBuffer())
+        .replace('\uFEFF', '')
+        .split('\r\n');
+      expect(lines[0]).toStartWith('Typ;Customer;Project;Task;Datum;');
+    });
+
     test('en: comma and decimal point, also via Accept: text/csv', async () => {
       await api.call('PATCH', '/settings', { language: 'en' });
       const res = await api.app.request('/api/v1/reports?from=2026-03-01&to=2026-03-31', {

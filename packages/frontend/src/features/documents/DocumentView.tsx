@@ -1,7 +1,7 @@
+import { messages } from '@dreck/shared/i18n';
 import type { ReactElement } from 'react';
 import { formatPercent } from '@/format/decimal';
 import { formatMoney } from '@/format/money';
-import { useI18n } from '@/i18n/useI18n';
 import { useSettings } from '@/settings/useSettings';
 import { formatQuantity } from './document-display';
 
@@ -59,9 +59,9 @@ export function DocumentView({
   taxBasisPoints,
   notes,
 }: DocumentViewProps): ReactElement {
-  const { language, messages } = useI18n();
   const settings = useSettings();
-  const t = messages.documents;
+  const { language } = settings;
+  const t = messages[language].documents;
   const money = (minor: number): string => formatMoney(minor, settings.currency, language);
 
   return (

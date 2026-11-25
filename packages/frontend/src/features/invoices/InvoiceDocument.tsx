@@ -1,8 +1,9 @@
 import type { Invoice } from '@dreck/shared/api/invoices';
+import { messages as allMessages } from '@dreck/shared/i18n';
 import type { ReactElement } from 'react';
 import { DocumentView } from '@/features/documents/DocumentView';
 import { formatDate, formatDateRange } from '@/format/date';
-import { useI18n } from '@/i18n/useI18n';
+import { useSettings } from '@/settings/useSettings';
 
 type InvoiceDocumentProps = {
   /** The Invoice to show and print. */
@@ -10,13 +11,13 @@ type InvoiceDocumentProps = {
 };
 
 /**
- * The Invoice as the Customer gets it: number, dates, due date and service period around the
+ * The Invoice as the Customer gets it, always in the instance language (E76): number, dates, due date and service period around the
  * shared document. It is the only part of the page that prints.
  * @example <InvoiceDocument invoice={invoice} />
  */
 export function InvoiceDocument({ invoice }: InvoiceDocumentProps): ReactElement {
-  const { language, messages } = useI18n();
-  const t = messages.invoices.document;
+  const { language } = useSettings();
+  const t = allMessages[language].invoices.document;
   const date = (d: string): string => formatDate(d, language);
   const { periodFrom, periodTo } = invoice;
   let period: string | null = null;

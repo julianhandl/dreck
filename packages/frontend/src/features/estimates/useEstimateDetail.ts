@@ -1,5 +1,6 @@
 import type { Estimate, UpdateEstimate } from '@dreck/shared/api/estimates';
 import type { Invoice } from '@dreck/shared/api/invoices';
+import { messages as allMessages } from '@dreck/shared/i18n';
 import { useEffect } from 'react';
 import { useNavigate } from 'react-router';
 import { api } from '@/api/api-client';
@@ -7,6 +8,7 @@ import { useToday } from '@/clock/useNow';
 import { addDays } from '@/format/calendar';
 import { type Submit, useSubmit } from '@/forms/useSubmit';
 import { useI18n } from '@/i18n/useI18n';
+import { useSettings } from '@/settings/useSettings';
 
 export type EstimateCommand =
   | 'markSent'
@@ -35,7 +37,7 @@ export function useEstimateDetail(estimate: Estimate): EstimateDetail {
   const navigate = useNavigate();
   const { messages } = useI18n();
   const path = `/estimates/${estimate.id}`;
-  const documentTitle = `${messages.estimates.document.title} ${estimate.number}`;
+  const documentTitle = `${allMessages[useSettings().language].estimates.document.title} ${estimate.number}`;
 
   useEffect(() => {
     const previous = document.title;
