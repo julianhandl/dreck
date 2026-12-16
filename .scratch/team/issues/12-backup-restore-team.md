@@ -2,7 +2,7 @@
 
 Label: wayfinder:grilling
 Type: grilling
-Status: closed
+Status: resolved
 Assignee: Julian Handl
 Parent: [Team-Setup](../map.md)
 

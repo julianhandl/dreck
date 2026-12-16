@@ -6,6 +6,8 @@ Label: wayfinder:map
 
 Eine umsetzbare Feature-Spec `.specs/team.md` (Detailgrad wie `.specs/estimates.md`, siehe AGENTS.md): mehrere User mit Role auf einer Instanz, Projektzugriff, Rechte, Hourly Rate und Budget pro User. Die Reihenfolge der Umsetzung ist in Etappen gegliedert, jede endet auf grünen Tests.
 
+**Erreicht (2026-11-20):** [`.specs/team.md`](../../.specs/team.md). Alle Tickets gelöst, kein Fog offen. In der Spec neu entschiedene und korrigierte Punkte sind dort in der Entscheidungstabelle mit „neu“ bzw. „korrigiert“ markiert.
+
 ## Notes
 
 - Domäne: Dreck, selbst gehostete Zeiterfassung (Bun, Hono, Drizzle/SQLite, React). Begriffe aus `GLOSSARY.md`; neue Begriffe dort sofort nachziehen (Skill `domain-modeling`).
@@ -34,10 +36,12 @@ Eine umsetzbare Feature-Spec `.specs/team.md` (Detailgrad wie `.specs/estimates.
 - [Rechnungen im Team](issues/10-invoices-team.md): kein Filter und kein Name des Users im Import; Positionen trennen weiter nach Rate; neue Option „Rates zusammenfassen“, die gemischte Gruppen als centgenaue Pauschale mit Stunden im Text ausgibt und nur erscheint, wenn sie die Vorschau ändert.
 - [Persönliche Einstellungen pro User](issues/11-personal-settings.md): Sprache pro User mit „Wie die Instanz“ als Default, Dokumente und CSV immer in der Sprache der Instanz; Zeitzone nur instanzweit; Seite „Mein Konto“ (`/account`) für alle Roles mit Profil, Passwort, API-Tokens und Abmelden, Link über den Namen in der Navigation; API-Tokens ohne Ablauf mit den Rechten des Users, ein Reset-Link löscht sie mit.
 - [Backup und Restore im Team](issues/12-backup-restore-team.md): Backup bleibt unveränderte Vollkopie mit Hashes und Sessions, Schutz per Doku-Hinweis; keine Restore-Erkennung, Stand des Backups gilt; Pre-Team-Backup läuft einfach durch die Migration; CronJob nutzt den persönlichen Admin-Token; `backup-before-*.db` neu mit `0600`.
+- [Seed, Docs und e2e im Team](issues/13-seed-docs-e2e.md): Solo-Seed bleibt Default, `--team` ergänzt sechs User; e2e mit Setup über Log-Link und `storageState` je Role; Matrix als API-Test, e2e nur Sichtbares und Assignments; neue `docs/team.md`, Screenshots, `CHANGELOG.md`; sieben Etappen von Schema bis Docs, jede mit grünem Check.
 
 ## Not yet specified
 
-<!-- leer: der restliche Fog ist in die Tickets „Persönliche Einstellungen pro User“, „Backup und Restore im Team“ und „Seed, Docs und e2e im Team“ übergegangen -->
+<!-- leer: der Fog ist vollständig in Tickets übergegangen; die Spec ist geschrieben -->
+
 
 ## Out of scope
 
