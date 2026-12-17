@@ -137,15 +137,15 @@ Grundsätzlich sind in Punkt 4 bereits die **steuerlich maßgeblichen Werte** ei
 
 ### 3.4 Ist-Besteuerung und Zahllast
 
-- Selbständige Tätigkeiten i. S. § 22 Z 1 EStG: **Istbesteuerung** (nach vereinnahmten Entgelten) kraft Gesetz; Gewerbetreibende: Istbesteuerung, solange nicht buchführungspflichtig bzw. Vorjahres-/Vorvorjahresumsatz ≤ 110.000 EUR; auf Antrag Sollbesteuerung möglich ([§ 17 UStG](https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=Bundesnormen&Gesetzesnummer=10004873&Paragraf=17)). Für Dreck: Rechnung ist **nicht** Einnahme; erst Zahlungseingang. (Zu Rechnungen als „direkt Einnahme" siehe Konsequenzen: Rechnung erzeugt eine **offene Forderung**, die EAR-relevante Einnahme entsteht erst mit Zahlung – das widerspricht der Produktidee „Rechnung gilt direkt als Einnahme"!)
+- Selbständige Tätigkeiten i. S. § 22 Z 1 EStG: **Istbesteuerung** (nach vereinnahmten Entgelten) kraft Gesetz; übrige Unternehmer: Istbesteuerung, solange sie hinsichtlich ihrer gewerblichen Umsätze (§ 23 EStG) nicht buchführungspflichtig sind (Abs. 2 Z 1), bzw. bei anderen Tätigkeiten mit Gesamtumsatz ≤ 110.000 EUR in einem der beiden Vorjahre (Abs. 2 Z 2); auf Antrag Sollbesteuerung möglich ([§ 17 UStG](https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=Bundesnormen&Gesetzesnummer=10004873&Paragraf=17)). Für Dreck: Rechnung ist **nicht** Einnahme; erst Zahlungseingang. (Zu Rechnungen als „direkt Einnahme" siehe Konsequenzen: Rechnung erzeugt eine **offene Forderung**, die EAR-relevante Einnahme entsteht erst mit Zahlung – das widerspricht der Produktidee „Rechnung gilt direkt als Einnahme"!)
 - USt-Voranmeldung/-Erklärung (Kennzahlen der U1/U30) → separates Ticket.
 
 ## 4. Anlagegüter und AfA
 
 ### 4.1 GWG
 - Anschaffungs-/Herstellungskosten **≤ 1.000 EUR je Anlagegut** können bei der EAR im Jahr der Verausgabung voll abgesetzt werden (Wahlrecht, unabhängig vom UGB) – Einheit zählt bei zusammengesetzten Wirtschaftsgütern; gilt nicht für zur entgeltlichen Überlassung bestimmte WG ([§ 13 EStG](https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=Bundesnormen&Gesetzesnummer=10004570&Paragraf=13), Fassung 17.12.2026). Ausweis in KZ 9130 (E2/2025 Anm. 28.2).
-- Bei abzugsfähiger Vorsteuer zählt der **Nettowert** für die 1.000-EUR-Grenze (folgt aus Anm. 18.4: Anlagegüter mit abzugsfähiger Vorsteuer sind netto zu erfassen; ausdrückliche Grenzaussage nur im Gesetz „AK" – daher: Grenze auf AK netto/brutto je Vorsteuerabzug; Kleinunternehmer: Brutto).
-- GWG gehören nicht ins Anlageverzeichnis-Pflichtbild (kein Verzeichnis gesetzlich für sofort abgesetzte GWG gefordert; nicht verifiziert – sicherheitshalber intern führen).
+- Anlagegüter mit abzugsfähiger Vorsteuer sind netto zu erfassen, sonst gehört die Vorsteuer zu den AK (E2/2025 Anm. 18.4). Eine ausdrückliche Aussage, ob die 1.000-EUR-Grenze netto oder brutto geprüft wird, habe ich nicht gefunden; Annahme: Grenze gilt für die AK im Sinne von Anm. 18.4 (netto bei Vorsteuerabzug, sonst brutto).
+- Ob sofort abgesetzte GWG im Anlageverzeichnis stehen müssen, habe ich nicht verifiziert (§ 7 Abs. 3 nennt „abnutzbares Anlagevermögen"); sicherheitshalber intern führen.
 
 ### 4.2 Nutzungsdauer
 - AfA bemisst sich nach der **betriebsgewöhnlichen Nutzungsdauer** (Gesamtdauer der Verwendung/Nutzung) – linear, gleichmäßig verteilt ([§ 7 Abs. 1 EStG](https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=Bundesnormen&Gesetzesnummer=10004570&Paragraf=7)). Der Steuerpflichtige **schätzt**; wo das Gesetz nichts vorgibt, können die **deutschen amtlichen AfA-Tabellen als Hilfsmittel** dienen ([EStR Rz 3115](https://findok.bmf.gv.at/findok/iwg/19/19973/19973.10.pdf); [USP Abschreibung](https://www.usp.gv.at/themen/steuern-finanzen/steuerliche-gewinnermittlung/weitere-informationen-zur-steuerlichen-gewinnermittlung/betriebseinnahmen-und-ausgaben/abschreibung.html): Betriebs-/Geschäftsausstattung üblich **10 Jahre**).
@@ -245,7 +245,7 @@ Allgemeinregel: Betriebsausgaben sind Aufwendungen/Ausgaben, die durch den Betri
 ## 9. Offene/unsichere Punkte (Zusammenfassung)
 
 1. **Kein E 1a / keine Ausfüllhilfe für 2026** verfügbar; Kennzahlen aus 2025. Änderungen für 2026/2027 sind möglich (belegt: Arbeitsplatzpauschale entfällt ab WJ 2027).
-2. **Schwelle für großes Arbeitsplatzpauschale 2025**: E2/2025 (12.816 EUR) widerspricht USP (13.308 EUR). 2026: 13.539 EUR (USP; deckt sich mit Grenzwert in § 2 Abs. 4 EStG, Text zu 2026).
+2. **Schwelle für großes Arbeitsplatzpauschale 2025**: E2/2025 (12.816 EUR) widerspricht USP (13.308 EUR). 2026: 13.539 EUR (USP; derselbe indexierte Betrag steht im EStG-Text vom 17.12.2026 in § 1 Abs. 4, dort aber für einen anderen Zweck – nur Plausibilisierung, kein Beleg).
 3. **Kleinunternehmergrenze**: Gesetz 55.000 EUR; E2/2025 Anm. 18.4 nennt noch 35.000 EUR (veraltet).
 4. **Nutzungsdauer Laptop/Handy**: keine bindende amtliche Zahl gefunden → Schätzung, optional deutsche AfA-Tabelle.
 5. **Vorsteuer bei 50-%-Bewirtung**: Quote nicht aus Primärquelle belegt.
