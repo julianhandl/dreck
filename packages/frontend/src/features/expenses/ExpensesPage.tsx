@@ -11,6 +11,8 @@ import { Pill } from '@/ui/Pill';
 import { QueryView } from '@/ui/QueryView';
 import { Select } from '@/ui/Select';
 import { ExpenseForm } from './ExpenseForm';
+import { PrototypeExpenseForm } from './prototype/PrototypeExpenseForm';
+import { usePrototypeParams } from './prototype/usePrototypeParams';
 import {
   BILLABLE_FILTERS,
   type ExpensesPage as ExpensesPageState,
@@ -27,6 +29,8 @@ export function ExpensesPage(): ReactElement {
   const { language, messages } = useI18n();
   const { currency } = useSettings();
   const page = useExpensesPage();
+  // PROTOTYPE: ?variant=A|B|C replaces the new-expense form (branch prototype/ausgaben-formular)
+  const prototype = usePrototypeParams();
   const t = messages.expenses;
   const money = (minor: number): string => formatMoney(minor, currency, language);
 
@@ -48,7 +52,14 @@ export function ExpensesPage(): ReactElement {
               </Button>
               {expenses.length > 0 && <ExpenseFilters page={page} catalog={catalog} />}
             </div>
-            {page.editing === 'new' && (
+            {prototype.variant && (
+              <PrototypeExpenseForm
+                params={{ ...prototype, variant: prototype.variant }}
+                catalog={catalog}
+                today={page.today}
+              />
+            )}
+            {page.editing === 'new' && !prototype.variant && (
               <ExpenseForm
                 catalog={catalog}
                 expenses={expenses}
