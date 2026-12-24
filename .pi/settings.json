@@ -1,0 +1,5 @@
+{
+  "defaultModel": "(claude-code) claude-sonnet-5-5",
+  "skills": ["../.claude/skills"],
+  "packages": ["npm:pi-subagents-lite"]
+}

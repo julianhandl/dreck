@@ -29,8 +29,52 @@ Der laufende Time Entry. Ein Timer setzt einen Time Entry von heute fort oder le
 _Avoid_: Stoppuhr, laufende Buchung
 
 **Ausgabe**:
-Ein für genau ein Project ausgegebener Betrag mit Datum und Beschreibung. Eine Ausgabe ist entweder billable (wird an den Customer weiterverrechnet) oder eigene Kosten. Im Code, in der API und in der englischen UI: Expense.
+Ein ausgegebener Betrag mit Datum und Beschreibung, optional für genau ein Project. Eine Ausgabe mit Project ist entweder billable (wird an den Customer weiterverrechnet) oder eigene Kosten; eine Ausgabe ohne Project ist nie billable. Im Code, in der API und in der englischen UI: Expense.
 _Avoid_: Expense (im deutschen Text), Kosten, Spesen, Auslage
+
+**Einnahme**:
+Ein zugeflossener Betrag mit Zahlungsdatum und Beschreibung. Eine bezahlte Rechnung erzeugt ihre Einnahme selbst; diese bleibt gesperrt, solange die Rechnung bezahlt ist. Alle anderen Zuflüsse werden direkt als Einnahme erfasst. Im Code, in der API und in der englischen UI: Income.
+_Avoid_: Umsatz, Erlös, Revenue, Zahlung
+
+**Kategorie**:
+Die steuerliche Zuordnung einer Einnahme oder Ausgabe zu einer Zeile der Steuererklärung. Welche Kategorien es gibt und was sie bewirken, hängt vom Land ab. Im Code: Category.
+_Avoid_: Steuerkonto, Konto, Sachkonto
+
+**Betrieblicher Anteil**:
+Der Prozentsatz einer gemischt genutzten Ausgabe, der betrieblich ist. Die Ausgabe wird in voller Höhe erfasst; steuerlich zählt nur dieser Anteil.
+_Avoid_: Betriebsprozent, Privatanteil
+
+**Abzugsfähigkeit**:
+Der Prozentsatz des betrieblichen Anteils einer Ausgabe, den das Steuerrecht als Betriebsausgabe anerkennt, z. B. 50 % bei Bewirtung. Er kommt als Vorgabe von der Kategorie und ist je Ausgabe überschreibbar.
+_Avoid_: Absetzbarkeit, Abzugsquote
+
+**Anlagegut**:
+Eine Ausgabe, die nicht im Jahr der Zahlung, sondern verteilt über ihre Nutzungsdauer abgesetzt wird.
+_Avoid_: Investition, Asset, Wirtschaftsgut
+
+**Beleg**:
+Der Nachweis für eine oder mehrere Einnahmen oder Ausgaben, bestehend aus einer oder mehreren abgelegten Dateien. Eine Einnahme oder Ausgabe hat höchstens einen Beleg; die Einnahme einer Rechnung braucht keinen, die Rechnung selbst weist sie nach.
+_Avoid_: Quittung, Receipt, Anhang, Dokument
+
+**Belegnummer**:
+Die Nummer eines Belegs, fortlaufend je Kalendermonat seines Zahlungsdatums und gemeinsam für Einnahmen und Ausgaben. Eine vergebene Belegnummer wird nie wiederverwendet; Lücken entstehen durch Löschen oder einen Wechsel des Monats.
+_Avoid_: Buchungsnummer, Laufnummer
+
+**Wirtschaftsjahr**:
+Ein Kalenderjahr mit seinen Steuereinstellungen, z. B. Umsatzsteuer-Regelung, Voranmeldungszeitraum und Brutto- oder Nettosystem. Welche Einstellungen es gibt, hängt vom Land ab. Ein neues Wirtschaftsjahr übernimmt die Einstellungen des Vorjahres.
+_Avoid_: Geschäftsjahr, Steuerjahr, Fiscal Year
+
+**Steuerart**:
+Die umsatzsteuerliche Behandlung einer Rechnung, eines Angebots, einer Einnahme oder einer Ausgabe, z. B. steuerpflichtig, Kleinunternehmer, Reverse Charge oder nicht steuerbar. Welche Steuerarten es gibt, hängt vom Land ab; der Steuersatz steht daneben.
+_Avoid_: Steuerkonto, Steuerschlüssel, Steuermodus
+
+**Steuerhinweis**:
+Der Pflichttext zur Steuerart auf einer Rechnung oder einem Angebot, z. B. der Kleinunternehmerhinweis. Er wird vorbefüllt und ist editierbar; er ist kein Teil der Notes.
+_Avoid_: Steuervermerk, Fußnote
+
+**Leistungsdatum**:
+Das Datum, an dem eine Leistung erbracht wurde. An Rechnung und Angebot ist es Pflicht, bestimmt die Umsatzsteuer-Regelung und zählt zur Kleinunternehmergrenze; gedruckt wird es als Leistungs- oder Lieferdatum. An einer Einnahme oder Ausgabe wird es nur erfasst, wenn die Steuerart oder Kategorie es braucht, z. B. bei Reverse Charge oder regelmäßig wiederkehrenden Zahlungen um den Jahreswechsel.
+_Avoid_: Ausstellungsdatum (anderes Datum), Erfüllungsdatum
 
 **Billable**:
 Eigenschaft einer Ausgabe oder eines Tasks, die an den Customer weiterverrechnet wird. Ein Time Entry ist billable, wenn sein Task es ist oder er keinen Task hat; das gilt live, nicht kopiert.
