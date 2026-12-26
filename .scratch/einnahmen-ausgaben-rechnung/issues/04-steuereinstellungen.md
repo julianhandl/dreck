@@ -42,3 +42,5 @@ Entschieden im Grilling am 2026-12-21. Neue Glossar-Begriffe: Wirtschaftsjahr, S
 - Default-Steuerhinweise je Steuerart (Kleinunternehmer § 6 Abs. 1 Z 27, Übergang der Steuerschuld, nicht steuerbar).
 
 **Weitergereicht:** Steuerart und Leistungsdatum für bestehende Rechnungen und Angebote → [Migration bestehender Ausgaben und bezahlter Rechnungen](08-migration-bestand.md). Kategorie der USt-Zahlungen im Bruttosystem → [Datenmodell von Einnahme, Ausgabe und Anlagegut](05-datenmodell-einnahme-ausgabe.md). Speicherform der länderspezifischen Jahres-Einstellungen und Vertrag für Vorschlag/Warnungen/Hinweise → [Interface des TaxService](06-taxservice-interface.md).
+
+**Korrektur 2026-12-26** durch [Migration bestehender Ausgaben und bezahlter Rechnungen](08-migration-bestand.md): Land steht nicht in den Settings, sondern am Wirtschaftsjahr. Customer-Land: Default = Land des aktuellen Wirtschaftsjahres (bei `none` leer), `country`/`isBusiness`/`vatId` nullable.

@@ -14,7 +14,7 @@ Eine umsetzbare Spec, mit der Dreck für Österreich eine vollständige Einnahme
 - Gesetzte Rahmen (Charting-Session 2026-12-17):
   - Eingabe ist länderunabhängig; Kategorien, Sätze und Berechnung liefert der `TaxService` des Landes.
   - `TaxService` läuft nur im Backend; Formulare sind backend-getrieben. Interface und Fehler müssen von Agenten nutzbar sein (spätere MCP): Optionen mit Hinweis, jedes Issue mit Lösung.
-  - Land pro Instanz; Methode, Kleinunternehmer-Status und Voranmeldungszeitraum pro Wirtschaftsjahr.
+  - Land pro Wirtschaftsjahr (geändert in [Migration bestehender Ausgaben und bezahlter Rechnungen](issues/08-migration-bestand.md), vorher pro Instanz); Methode, Kleinunternehmer-Status und Voranmeldungszeitraum pro Wirtschaftsjahr.
   - Ausgaben haben optional ein Project; Project-Auswertungen bleiben.
   - Einnahme ist ein neues Konzept für alle Zuflüsse; „als bezahlt markieren“ erzeugt die Einnahme einer Rechnung (gesperrt, verknüpft). Es zählt das Zahlungsdatum.
   - Betrag brutto oder netto eingebbar, die übrigen Felder (Steuer, Betrieblicher Anteil) rechnen live mit; ein Steuersatz pro Ausgabe.
@@ -37,6 +37,9 @@ Eine umsetzbare Spec, mit der Dreck für Österreich eine vollständige Einnahme
 - [Datenmodell von Einnahme, Ausgabe und Anlagegut](issues/05-datenmodell-einnahme-ausgabe.md): brutto + Steuerbetrag gespeichert, netto berechnet; Betrieblicher Anteil und Abzugsfähigkeit (Snapshot aus Kategorie) je Ausgabe; Zahlungsdatum Pflicht, Leistungsdatum nur bei Bedarf, 15-Tage-Regel automatisch im Service; Einnahme 1:1 zur Rechnung; Anlagegut eigene Tabelle; Codes opak, Validierung Kern vs. Service.
 
 - [Interface des TaxService](issues/06-taxservice-interface.md): reines Modul in `shared/src/tax/`, nur Backend; `catalog`/`assess`/`evaluate`; Service steuert Feldzustände, Optionen, Vorschläge; Issues mit Pflicht-`resolution` und optionalem `fix`; Reports als generische Kennzahl-Zeilen aus Rohzeilen; generischer Service `none` als Default, Wechsel weg von AT gesperrt.
+- [Prototyp: Formular für Ausgaben und Einnahmen](issues/07-ausgaben-formular-prototyp.md): Variante B (Beleg links, Positionen rechts); Felder springen nie, Hinweise im Popover, Issues am Ende der Position; Brutto/Netto-Schalter, Steuer berechnet bis überschrieben; `assess` bietet nur zur Kategorie passende Steuerarten; Pflichtfelder erst beim Speichern, Regeln live; Nutzungsdauer nicht raten.
+- [Österreich: Steuerarten je Kategorie, GWG-Grenze, Vorsteuer bei Bewirtung](issues/11-at-steuerarten-je-kategorie.md): Reverse Charge nur für Leistungen, Waren aus der EU = innergemeinschaftlicher Erwerb; Kleinunternehmer schulden Reverse Charge; GWG netto bei Vorsteuerabzug, sonst brutto, vor Betrieblichem Anteil; Bewirtung 50 % mit voller Vorsteuer; Restaurant Speisen 10 %, Getränke 20 %.
+- [Migration bestehender Ausgaben und bezahlter Rechnungen](issues/08-migration-bestand.md): Land gehört zum Wirtschaftsjahr, Bestand wird `none`; Ausgaben brutto ohne Steuer und Kategorie; bezahlte Rechnungen bekommen ihre Einnahme als Snapshot; Rechnungen `standard` mit Leistungsdatum `periodTo ?? issueDate`; fremde Steuerart-Codes auf gesperrten Datensätzen per Issue mit `fix` neu zuordenbar.
 
 ## Not yet specified
 
@@ -44,7 +47,7 @@ Eine umsetzbare Spec, mit der Dreck für Österreich eine vollständige Einnahme
 - **Zahlungsdetails von Einnahmen**: Teilzahlungen, Skonto, Bankspesen, Rücküberweisungen; ob eine Rechnung mehrere Einnahmen haben kann.
 - **Report-Seiten**: Aufbau der Seiten für E1a, U1 und U30, Navigation, Zeitraumwahl, CSV-Spalten je Report. Das Interface liefert generische Sections/Lines mit `sourceIds` und Periodentyp; offen sind Darstellung, Drill-down und CSV-Format.
 - **Bestehende Reports und Budgets**: wie Ausgaben ohne Project und der neue Netto-/Bruttobezug in Report und Budget einfließen (Report rechnet heute mit `amountMinor` ohne Steuerbezug).
-- **Onboarding und Settings-UI**: wo Land, Wirtschaftsjahr-Einstellungen (vom `TaxService` geliefert) und Steuerhinweise gesetzt werden; wo Banner „neues Wirtschaftsjahr prüfen“ und Warnungen zur Kleinunternehmergrenze erscheinen; Steuerart-Auswahl im Rechnungsformular. Gesetzt: Land `none | AT` im Onboarding (Default `none`), Wirtschaftsjahr-Felder über generischen Renderer; offen ist, wo `evaluate`-Issues nach dem Schreiben erscheinen.
+- **Onboarding und Settings-UI**: wo Land, Wirtschaftsjahr-Einstellungen (vom `TaxService` geliefert) und Steuerhinweise gesetzt werden; wo Banner „neues Wirtschaftsjahr prüfen“ und Warnungen zur Kleinunternehmergrenze erscheinen; Steuerart-Auswahl im Rechnungsformular. Gesetzt: Land `none | AT` des ersten Wirtschaftsjahres im Onboarding (Default `none`), danach je Jahr änderbar (Sperre weg von AT, Warnung bei Abweichung vom Vorjahr); Wirtschaftsjahr-Felder über generischen Renderer; offen ist, wo `evaluate`-Issues nach dem Schreiben erscheinen.
 - **Doku und Backup-Hinweis**: `docs/` für Nutzer, Hinweis, dass `/data/belege` vom Host gesichert werden muss; bestehender Backup-Endpoint vs. Belegdateien.
 
 ## Out of scope

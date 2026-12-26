@@ -1,3 +1,5 @@
+> Done on 2026-12-26: ticket 07 is resolved, the branch is pushed, the worktree is removed. Nothing left to do here.
+
 # Handoff: Wayfinder session on ticket 07 (expense form prototype)
 
 Written 2026-12-24. Continues the wayfinder "Work through the map" session started 2026-12-21.

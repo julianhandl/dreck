@@ -61,7 +61,7 @@ Die Nummer eines Belegs, fortlaufend je Kalendermonat seines Zahlungsdatums und 
 _Avoid_: Buchungsnummer, Laufnummer
 
 **Wirtschaftsjahr**:
-Ein Kalenderjahr mit seinen Steuereinstellungen, z. B. Umsatzsteuer-Regelung, Voranmeldungszeitraum und Brutto- oder Nettosystem. Welche Einstellungen es gibt, hängt vom Land ab. Ein neues Wirtschaftsjahr übernimmt die Einstellungen des Vorjahres.
+Ein Kalenderjahr mit seinem Land und seinen Steuereinstellungen, z. B. Umsatzsteuer-Regelung, Voranmeldungszeitraum und Brutto- oder Nettosystem. Welche Einstellungen es gibt und wie das Jahr ausgewertet wird, hängt von seinem Land ab; ein Jahr kann auch ohne Steuerauswertung sein. Ein neues Wirtschaftsjahr übernimmt Land und Einstellungen des Vorjahres.
 _Avoid_: Geschäftsjahr, Steuerjahr, Fiscal Year
 
 **Steuerart**:

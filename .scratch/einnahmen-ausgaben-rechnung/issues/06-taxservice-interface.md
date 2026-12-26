@@ -91,3 +91,5 @@ type ReportResult = {
 - In `shared` mit `bun test`, nur über das Interface, ohne Seiteneffekte. `tax/at/` enthält Fixture-Tests ganzer Szenarien (Rohzeilen → `evaluate` → erwartete E1a/U30/U1-Kennzahlen), z. B. Kleinunternehmerjahr, Reverse Charge Dezember/Zahlung Jänner, Bewirtung 50 %, Laptop mit Halbjahres-AfA, SVS am 10. Jänner. Ein Test prüft, dass jedes Issue eine `resolution` hat. Vor Release mindestens ein Szenario gegen eine echte UVA/E1a vom Steuerberater prüfen.
 
 **Weitergereicht:** Land `none` und „Standard-Steuersatz“ aus `defaultTaxBasisPoints` → [Migration bestehender Ausgaben und bezahlter Rechnungen](08-migration-bestand.md). Formular-Verhalten mit `assess`-Roundtrip und lokaler Arithmetik → [Prototyp: Formular für Ausgaben und Einnahmen](07-ausgaben-formular-prototyp.md). MCP → Out of scope.
+
+**Korrektur 2026-12-26** durch [Migration bestehender Ausgaben und bezahlter Rechnungen](08-migration-bestand.md): Das Land gehört zum Wirtschaftsjahr, nicht zur Instanz. `taxServices[fiscalYear.country]` wählt den Service; die Sperre „weg von AT“ gilt je Jahr. Default `none` bleibt für Onboarding und Migration.
