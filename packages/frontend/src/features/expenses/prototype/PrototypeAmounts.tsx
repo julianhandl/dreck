@@ -1,9 +1,9 @@
 // PROTOTYPE – throwaway, branch prototype/ausgaben-formular. Three variants of the expense form, switchable via ?variant=, on /expenses.
 
-import type { ReactElement } from 'react';
+import { type ReactElement, useContext } from 'react';
 import { formatPercent } from '@/format/decimal';
 import { Button } from '@/ui/Button';
-import { ProtoTextField } from './PrototypeFields';
+import { issueIds, ProtoTextField, StableLayout } from './PrototypeFields';
 import type { PositionView, PrototypeForm } from './usePrototypeForm';
 
 type AmountBlockProps = {
@@ -73,10 +73,12 @@ export function AmountBlock({ form, position: p, size = 'large' }: AmountBlockPr
             issues={p.issuesFor('taxMinor')}
             onFix={(fix) => form.handleFix(p.key, fix)}
             description={
-              v.taxInput === null ? (
-                'berechnet; überschreiben, wenn der Beleg anders lautet'
-              ) : (
-                <>
+              // Both texts share one cell, so the line keeps the height of the taller one
+              <span className="grid *:col-start-1 *:row-start-1">
+                <span className={v.taxInput === null ? '' : 'invisible'}>
+                  berechnet; überschreiben, wenn der Beleg anders lautet
+                </span>
+                <span className={v.taxInput === null ? 'invisible' : ''}>
                   manuell fixiert ·{' '}
                   <Button
                     variant="link"
@@ -86,8 +88,8 @@ export function AmountBlock({ form, position: p, size = 'large' }: AmountBlockPr
                   >
                     zurücksetzen
                   </Button>
-                </>
-              )
+                </span>
+              </span>
             }
           />
           <dl className="grid grid-cols-[auto_auto] justify-between gap-x-6 gap-y-1">
@@ -123,19 +125,22 @@ export function AssetSection({ form, position: p }: AssetSectionProps): ReactEle
   const v = p.values;
   const change = form.handleChange;
   const fix = (f: Parameters<PrototypeForm['handleFix']>[1]): void => form.handleFix(p.key, f);
+  const stable = useContext(StableLayout);
   const reset = (
     name: 'assetName' | 'assetStartDate' | 'assetLifeYears',
-  ): ReactElement | undefined =>
-    p.touched.includes(name) && p.hasSuggestion(name) ? (
+  ): ReactElement | undefined => {
+    const offered = p.touched.includes(name) && p.hasSuggestion(name);
+    return offered || stable ? (
       <Button
         variant="link"
         size="sm"
-        className="min-h-6 px-0"
+        className={`min-h-6 px-0 ${offered ? '' : 'invisible'}`}
         onClick={() => form.handleReset(p.key, name)}
       >
         Vorschlag übernehmen
       </Button>
     ) : undefined;
+  };
   return (
     <fieldset className="grid gap-3 rounded-temp-control border border-temp-divider p-4 sm:grid-cols-2">
       <legend className="px-1 font-semibold">Anlagegut</legend>
@@ -225,7 +230,10 @@ type ReceiptInputProps = {
  */
 export function ReceiptInput({ form, id }: ReceiptInputProps): ReactElement {
   const { files, number } = form.receipt;
-  const issues = form.positions[0]?.issuesFor('receipt') ?? [];
+  const first = form.positions[0];
+  const issues = first?.issuesFor('receipt') ?? [];
+  const stable = useContext(StableLayout);
+  const listed = stable && first ? issueIds(first.id('receipt'), issues) : undefined;
   return (
     <div className="flex flex-col gap-1">
       <label htmlFor={id} className="font-medium">
@@ -236,7 +244,7 @@ export function ReceiptInput({ form, id }: ReceiptInputProps): ReactElement {
         type="file"
         multiple
         accept="application/pdf,image/jpeg,image/png"
-        aria-describedby={`${id}-info`}
+        aria-describedby={listed ? `${id}-info ${listed}` : `${id}-info`}
         className="text-sm file:mr-3 file:min-h-11 file:rounded-temp-button file:border file:border-temp-divider file:bg-temp-surface file:px-4 file:text-temp-ink"
         onChange={(event) => form.handleFilesChange([...(event.target.files ?? [])])}
       />
@@ -250,7 +258,7 @@ export function ReceiptInput({ form, id }: ReceiptInputProps): ReactElement {
           </span>
         )}
       </span>
-      {issues.length > 0 && (
+      {!stable && issues.length > 0 && (
         <span className="flex flex-col gap-1">
           {issues.map((issue) => (
             <span key={issue.code} className="text-sm">
@@ -282,6 +290,7 @@ export function PercentField({
   hideLabel?: boolean;
 }): ReactElement {
   const suggestion = p.field(name).suggestion;
+  const stable = useContext(StableLayout);
   const differs =
     p.touched.includes(name) &&
     typeof suggestion === 'number' &&
@@ -301,13 +310,13 @@ export function PercentField({
       onFix={(f) => form.handleFix(p.key, f)}
       inputClassName="w-24 text-right"
       description={
-        differs ? (
+        differs || stable ? (
           <button
             type="button"
-            className="text-temp-link underline underline-offset-2"
+            className={`text-temp-link underline underline-offset-2 ${differs ? '' : 'invisible'}`}
             onClick={() => form.handleReset(p.key, name)}
           >
-            zurücksetzen auf {(suggestion as number) / 100} %
+            zurücksetzen auf {Number(suggestion ?? 10000) / 100} %
           </button>
         ) : undefined
       }

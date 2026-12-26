@@ -202,12 +202,27 @@ export function usePrototypeForm({ scenario, kind, today }: Options): PrototypeF
         if (requestIds.current.get(key) !== id) return resolve(undefined);
         const assessment = fakeAssess(draft, scenario, mode);
         let result: Position | undefined;
+        let notice = '';
         update(key, (p) => {
           result = withSuggestions({ ...p, assessment, pending: false }, language);
+          if (result.values.taxType !== p.values.taxType) {
+            notice = taxTypeNotice(p, result);
+            // Another Steuerart means another rate and other issues: commit matching ones right away
+            const names = filesRef.current.map((f) => f.name);
+            result.assessment = fakeAssess(toDraft(result.values, names, ctx), scenario, mode);
+          }
           return result;
         });
-        // A suggestion changed a structural field (e.g. forced Steuerart): assess again
-        if (result && STRUCTURAL.some((f) => result?.values[f] !== current.values[f])) {
+        if (notice) {
+          const index = positionsRef.current.findIndex((p) => p.key === key);
+          const prefix = positionsRef.current.length > 1 ? `Position ${index + 1}: ` : '';
+          setSaveMessage(prefix + notice);
+        }
+        // A suggestion changed another structural field (e.g. Anlagegut): assess again
+        if (
+          result &&
+          STRUCTURAL.some((f) => f !== 'taxType' && result?.values[f] !== current.values[f])
+        ) {
           if (mode === 'live') void requestAssess(key);
         }
         resolve(positionsRef.current.find((p) => p.key === key));
@@ -229,6 +244,7 @@ export function usePrototypeForm({ scenario, kind, today }: Options): PrototypeF
 
   function handleChange<F extends ValueField>(key: number, field: F, value: Values[F]): void {
     setPayload(null);
+    if (field === 'category') setSaveMessage('');
     update(key, (p) => {
       const values = { ...p.values, [field]: value };
       const touched = p.touched.includes(field) ? p.touched : [...p.touched, field];
@@ -462,7 +478,11 @@ function toDraft(values: Values, receiptFiles: string[], ctx: Ctx): Draft {
 
 function withSuggestions(p: Position, language: Ctx['language']): Position {
   const values = { ...p.values };
-  const untouched = (name: string): boolean => !p.touched.includes(name);
+  // A Steuerart that assess no longer offers gives way to the suggestion, even if chosen by hand
+  const offered = p.assessment.fields.taxType?.options;
+  const dropped = offered !== undefined && !offered.some((o) => o.value === values.taxType);
+  const touched = dropped ? p.touched.filter((t) => t !== 'taxType') : p.touched;
+  const untouched = (name: string): boolean => !touched.includes(name);
   const suggestion = (name: string): unknown => p.assessment.fields[name]?.suggestion;
   const text = (name: 'taxType' | 'assetName' | 'assetStartDate' | 'assetMethod'): void => {
     const s = suggestion(name);
@@ -483,7 +503,24 @@ function withSuggestions(p: Position, language: Ctx['language']): Position {
   if (typeof life === 'number' && untouched('assetLifeYears')) values.assetLifeYears = String(life);
   const asset = suggestion('isAsset');
   if (typeof asset === 'boolean' && untouched('isAsset') && asset) values.isAsset = true;
-  return { ...p, values };
+  return { ...p, values, touched };
+}
+
+/** Announcement if `after` replaced a Steuerart that is not offered any more, else `''`. */
+function taxTypeNotice(before: Position, after: Position): string {
+  const offered = after.assessment.fields.taxType?.options ?? [];
+  const old = before.assessment.fields.taxType?.options?.find(
+    (o) => o.value === before.values.taxType,
+  );
+  if (!old || offered.some((o) => o.value === old.value)) return '';
+  const next = offered.find((o) => o.value === after.values.taxType)?.label;
+  const category = after.assessment.fields.category?.options?.find(
+    (o) => o.value === after.values.category,
+  )?.label;
+  const short = old.label.startsWith('Steuerpflichtig ')
+    ? old.label.replace('Steuerpflichtig ', '')
+    : `„${old.label}“`;
+  return `Steuerart auf „${next}“ geändert, weil ${short} bei ${category} nicht möglich ist.`;
 }
 
 function toPayload(p: PositionView, receiptFiles: string[], receiptNumber: string | null): unknown {

@@ -55,48 +55,72 @@ export type AssessMode = 'live' | 'save';
 type CategoryRule = Option & {
   deductible?: number;
   recurring?: boolean;
-  forcedTaxType?: string;
+  /** Allowed Steuerarten, the first one is the suggestion; all if missing. */
+  taxTypes?: string[];
   shareRequired?: boolean;
 };
 
+const WITH_REVERSE_CHARGE = ['standard20', 'reverseCharge', 'exempt'];
+const REDUCED_FIRST = ['reduced10', 'standard20', 'exempt'];
+const NOT_TAXABLE = ['notTaxable'];
+
 const EXPENSE_CATEGORIES: CategoryRule[] = [
-  { value: 'office', label: 'Büromaterial', hint: 'Papier, Toner, Kleinkram' },
+  {
+    value: 'office',
+    label: 'Büromaterial',
+    hint: 'Papier, Toner, Kleinkram',
+    taxTypes: ['standard20', 'reduced10', 'reverseCharge', 'exempt'],
+  },
   {
     value: 'software',
     label: 'Software/Abos',
     hint: 'Regelmäßig wiederkehrend: zählt bei Zahlung bis 15. Jänner zum Vorjahr',
     recurring: true,
+    taxTypes: WITH_REVERSE_CHARGE,
   },
   {
     value: 'meals',
     label: 'Bewirtung',
     hint: 'Geschäftsessen mit Kund:innen, nur zu 50 % abzugsfähig',
     deductible: 5000,
+    taxTypes: REDUCED_FIRST,
   },
   {
     value: 'phone',
     label: 'Telefon/Internet',
     hint: 'Privat genutzt? Anteil anpassen',
     shareRequired: true,
+    taxTypes: WITH_REVERSE_CHARGE,
   },
-  { value: 'gwg', label: 'GWG ≤ 1.000 €', hint: 'Geringwertiges Wirtschaftsgut, sofort absetzbar' },
+  {
+    value: 'gwg',
+    label: 'GWG ≤ 1.000 €',
+    hint: 'Geringwertiges Wirtschaftsgut, sofort absetzbar',
+    taxTypes: WITH_REVERSE_CHARGE,
+  },
   {
     value: 'asset',
     label: 'Anlagegut (AfA)',
     hint: 'Über 1.000 € und länger als ein Jahr genutzt, wird abgeschrieben',
+    taxTypes: WITH_REVERSE_CHARGE,
   },
-  { value: 'travel', label: 'Reisekosten', hint: 'Fahrt, Nächtigung, Diäten' },
+  {
+    value: 'travel',
+    label: 'Reisekosten',
+    hint: 'Fahrt, Nächtigung, Diäten',
+    taxTypes: REDUCED_FIRST,
+  },
   {
     value: 'svs',
     label: 'SVS-Beiträge',
     hint: 'Sozialversicherung, nicht steuerbar',
-    forcedTaxType: 'notTaxable',
+    taxTypes: NOT_TAXABLE,
   },
   {
     value: 'vatPayment',
     label: 'USt-Zahlung Finanzamt',
     hint: 'Zahllast laut UVA, nicht steuerbar',
-    forcedTaxType: 'notTaxable',
+    taxTypes: NOT_TAXABLE,
   },
 ];
 
@@ -107,7 +131,7 @@ const INCOME_CATEGORIES: CategoryRule[] = [
     value: 'vatRefund',
     label: 'USt-Gutschrift',
     hint: 'Gutschrift des Finanzamts, nicht steuerbar',
-    forcedTaxType: 'notTaxable',
+    taxTypes: NOT_TAXABLE,
   },
 ];
 
@@ -116,13 +140,13 @@ const TAX_TYPES: (Option & { rate: number })[] = [
   {
     value: 'reduced13',
     label: 'Steuerpflichtig 13 %',
-    hint: 'z. B. Kunst, Beherbergung',
+    hint: 'z. B. Kunst, Kultur',
     rate: 1300,
   },
   {
     value: 'reduced10',
     label: 'Steuerpflichtig 10 %',
-    hint: 'z. B. Lebensmittel, Bücher',
+    hint: 'z. B. Lebensmittel, Bücher, Nächtigung, Bahn',
     rate: 1000,
   },
   {
@@ -139,6 +163,12 @@ const TAX_TYPES: (Option & { rate: number })[] = [
   },
   { value: 'exempt', label: 'Steuerfrei', hint: 'z. B. Bankspesen, Porto', rate: 0 },
 ];
+
+/** An expense without Vorsteuer is not "steuerfrei" for the buyer. */
+const EXEMPT_EXPENSE = {
+  label: 'Ohne Vorsteuer',
+  hint: 'z. B. Lieferant ist Kleinunternehmer, ausländische USt, Bankspesen',
+};
 
 const OPTIONAL: FieldState = { state: 'optional' };
 const HIDDEN: FieldState = { state: 'hidden' };
@@ -243,14 +273,18 @@ export function fakeAssess(draft: Draft, scenario: Scenario, mode: AssessMode): 
   }
 
   // Tax type and rate
-  const forced = category?.forcedTaxType;
-  const taxTypes = forced ? TAX_TYPES.filter((t) => t.value === forced) : TAX_TYPES;
-  const taxType = TAX_TYPES.find((t) => t.value === draft.taxType);
+  const allTaxTypes = TAX_TYPES.map((t) =>
+    expense && t.value === 'exempt' ? { ...t, ...EXEMPT_EXPENSE } : t,
+  );
+  const allowed = category?.taxTypes ?? allTaxTypes.map((t) => t.value);
+  const taxTypes = allowed.flatMap((value) => allTaxTypes.filter((t) => t.value === value));
+  const suggested = allowed[0] ?? 'standard20';
+  const taxType = allTaxTypes.find((t) => t.value === draft.taxType);
   const rate = taxed ? (taxType?.rate ?? 2000) : 0;
   if (taxed) {
     fields.taxType = {
       state: 'required',
-      suggestion: forced ?? 'standard20',
+      suggestion: suggested,
       options: taxTypes.map(({ value, label, hint }) => ({ value, label, hint })),
     };
     fields.rate = { state: 'hidden', suggestion: rate };
@@ -263,14 +297,14 @@ export function fakeAssess(draft: Draft, scenario: Scenario, mode: AssessMode): 
     fields.taxMinor = HIDDEN;
     fields.netMinor = HIDDEN;
   }
-  if (taxed && forced && draft.taxType !== forced) {
+  if (taxed && !allowed.includes(draft.taxType)) {
     issues.push({
-      code: 'tax_type_forced',
+      code: 'tax_type_not_allowed',
       severity: 'error',
       field: 'taxType',
-      message: `${category?.label} ist immer „Nicht steuerbar“.`,
-      resolution: 'Steuerart auf „Nicht steuerbar“ stellen.',
-      fix: [{ field: 'taxType', value: forced }],
+      message: `„${taxType?.label ?? draft.taxType}“ ist bei ${category?.label ?? 'dieser Buchung'} nicht möglich.`,
+      resolution: 'Eine Steuerart aus der Liste wählen.',
+      fix: [{ field: 'taxType', value: suggested }],
     });
   }
 

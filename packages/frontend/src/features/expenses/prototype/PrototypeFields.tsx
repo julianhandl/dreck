@@ -2,8 +2,15 @@
 // Small parts shared by the variants: fields with issues, issue lists, "wird geprüft", state panel.
 
 import { Field } from '@base-ui/react/field';
+import { Popover } from '@base-ui/react/popover';
 import { Select as BaseSelect } from '@base-ui/react/select';
-import type { HTMLAttributes, ReactElement, ReactNode } from 'react';
+import {
+  createContext,
+  type HTMLAttributes,
+  type ReactElement,
+  type ReactNode,
+  useContext,
+} from 'react';
 import { Button } from '@/ui/Button';
 import { CheckIcon, ChevronDownIcon } from '@/ui/icons';
 import type { FieldState, Fix, Issue, Option } from './fake-assess';
@@ -11,6 +18,99 @@ import type { PositionView, PrototypeForm } from './usePrototypeForm';
 
 const INPUT =
   'min-h-11 w-full rounded-temp-control border border-temp-border bg-temp-surface px-3 placeholder:text-temp-ink-muted data-invalid:border-temp-danger';
+
+/**
+ * Opt-in of variant B: no field may move or resize. Option hints go into a popover next to the
+ * label, issues are only marked on the field (the variant lists them itself), and lines that come
+ * and go keep their space.
+ */
+export const StableLayout = createContext(false);
+
+/** `aria-describedby` for a control whose issues are listed elsewhere, see `issueId`. */
+export function issueIds(controlId: string, issues: Issue[]): string | undefined {
+  return issues.map((issue) => issueId(controlId, issue)).join(' ') || undefined;
+}
+
+/** Id of the list entry of an issue. */
+export function issueId(controlId: string, issue: Issue): string {
+  return `${controlId}-issue-${issue.code}`;
+}
+
+/**
+ * Fixed-size marker of a field with issues: a circle for errors, a triangle for warnings, so it
+ * does not rely on colour. The text is linked to the control via `aria-describedby`.
+ * @example <IssueMark issues={p.issuesFor('deductible')} />
+ */
+export function IssueMark({ issues }: { issues: Issue[] }): ReactElement {
+  const error = issues.some((i) => i.severity === 'error');
+  return (
+    <span
+      aria-hidden="true"
+      className={`inline-flex size-5 shrink-0 ${error ? 'text-temp-danger' : 'text-temp-warning'}`}
+    >
+      {issues.length > 0 && (
+        <svg
+          viewBox="0 0 24 24"
+          className="size-5"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={2}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          focusable="false"
+          aria-hidden="true"
+        >
+          {error ? <circle cx="12" cy="12" r="10" /> : <path d="M12 3 2 21h20L12 3z" />}
+          <path d={error ? 'M12 7v6M12 17h.01' : 'M12 10v4M12 17.5h.01'} />
+        </svg>
+      )}
+    </span>
+  );
+}
+
+type HintPopoverProps = {
+  /** Label of the field, for the accessible name of the button. */
+  field: string;
+  /** Chosen option; without a hint the button is invisible but keeps its space. */
+  option: Option | undefined;
+};
+
+/** Info button that shows the hint of the chosen option on click, keyboard or hover. */
+function HintPopover({ field, option }: HintPopoverProps): ReactElement {
+  return (
+    <Popover.Root>
+      <Popover.Trigger
+        openOnHover
+        aria-label={`Hinweis zu ${field}`}
+        className={`inline-flex size-6 shrink-0 items-center justify-center rounded-temp-pill text-temp-link hover:bg-temp-band ${option?.hint ? '' : 'invisible'}`}
+      >
+        <svg
+          viewBox="0 0 24 24"
+          className="size-5"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={2}
+          strokeLinecap="round"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <circle cx="12" cy="12" r="10" />
+          <path d="M12 11v6M12 7h.01" />
+        </svg>
+      </Popover.Trigger>
+      <Popover.Portal>
+        <Popover.Positioner className="z-20" side="top" sideOffset={6} collisionPadding={8}>
+          <Popover.Popup className="max-w-72 rounded-temp-control border border-temp-divider bg-temp-surface px-4 py-3 text-sm text-temp-ink shadow-lg">
+            <Popover.Title className="font-semibold">{option?.label}</Popover.Title>
+            <Popover.Description className="text-temp-ink-muted">
+              {option?.hint}
+            </Popover.Description>
+          </Popover.Popup>
+        </Popover.Positioner>
+      </Popover.Portal>
+    </Popover.Root>
+  );
+}
 
 type IssueNoteProps = {
   /** The issue to show. */
@@ -120,15 +220,26 @@ export function ProtoTextField({
   onFix = () => {},
   inputClassName = '',
 }: ProtoTextFieldProps): ReactElement {
+  const stable = useContext(StableLayout);
+  const fieldLabel = (
+    <Field.Label className={hideLabel ? 'sr-only' : 'font-medium'}>
+      {label}
+      {required && <span aria-hidden="true"> *</span>}
+    </Field.Label>
+  );
   return (
     <Field.Root
       invalid={issues.some((i) => i.severity === 'error')}
       className="flex flex-col gap-1"
     >
-      <Field.Label className={hideLabel ? 'sr-only' : 'font-medium'}>
-        {label}
-        {required && <span aria-hidden="true"> *</span>}
-      </Field.Label>
+      {stable ? (
+        <span className="flex items-center gap-1">
+          {fieldLabel}
+          <IssueMark issues={issues} />
+        </span>
+      ) : (
+        fieldLabel
+      )}
       <span className="flex items-center gap-2">
         {prefix}
         <Field.Control
@@ -140,6 +251,7 @@ export function ProtoTextField({
           value={value}
           onValueChange={onValueChange}
           onBlur={onBlur}
+          aria-describedby={stable ? issueIds(id, issues) : undefined}
           render={multiline ? <textarea rows={2} /> : undefined}
           className={`${INPUT} ${multiline ? 'py-2' : ''} ${inputClassName}`}
         />
@@ -150,7 +262,7 @@ export function ProtoTextField({
           {description}
         </Field.Description>
       )}
-      <FieldIssues issues={issues} onFix={onFix} />
+      {!stable && <FieldIssues issues={issues} onFix={onFix} />}
     </Field.Root>
   );
 }
@@ -167,7 +279,7 @@ type ProtoSelectProps = {
   onValueChange: (value: string) => void;
   issues?: Issue[];
   onFix?: (fix: Fix[]) => void;
-  /** Shows the hint of the chosen option below the trigger. */
+  /** Shows the hint of the chosen option below the trigger (not with `StableLayout`). */
   showHint?: boolean;
   className?: string;
 };
@@ -190,7 +302,14 @@ export function ProtoSelect({
   className = '',
 }: ProtoSelectProps): ReactElement {
   const items = value === '' ? [{ value: '', label: 'Bitte wählen …' }, ...options] : options;
-  const hint = options.find((o) => o.value === value)?.hint;
+  const chosen = options.find((o) => o.value === value);
+  const stable = useContext(StableLayout);
+  const selectLabel = (
+    <BaseSelect.Label className={hideLabel ? 'sr-only' : 'font-medium'}>
+      {label}
+      {required && <span aria-hidden="true"> *</span>}
+    </BaseSelect.Label>
+  );
   return (
     <Field.Root
       invalid={issues.some((i) => i.severity === 'error')}
@@ -201,12 +320,18 @@ export function ProtoSelect({
         value={value}
         onValueChange={(next) => next !== null && next !== '' && onValueChange(next)}
       >
-        <BaseSelect.Label className={hideLabel ? 'sr-only' : 'font-medium'}>
-          {label}
-          {required && <span aria-hidden="true"> *</span>}
-        </BaseSelect.Label>
+        {stable ? (
+          <span className="flex items-center gap-1">
+            {selectLabel}
+            <HintPopover field={label} option={chosen} />
+            <IssueMark issues={issues} />
+          </span>
+        ) : (
+          selectLabel
+        )}
         <BaseSelect.Trigger
           id={id}
+          aria-describedby={stable ? issueIds(id, issues) : undefined}
           className={`flex min-h-11 w-full min-w-40 items-center justify-between gap-3 rounded-temp-control border border-temp-border bg-temp-surface px-3 text-left hover:bg-temp-band data-invalid:border-temp-danger ${className}`}
         >
           <BaseSelect.Value />
@@ -214,7 +339,8 @@ export function ProtoSelect({
             <ChevronDownIcon />
           </BaseSelect.Icon>
         </BaseSelect.Trigger>
-        <BaseSelect.Portal>
+        {/* New options get a new popup: otherwise Base UI resets a value that the old popup lacks */}
+        <BaseSelect.Portal key={options.map((o) => o.value).join()}>
           <BaseSelect.Positioner
             className="z-20 outline-hidden"
             sideOffset={4}
@@ -246,12 +372,12 @@ export function ProtoSelect({
           </BaseSelect.Positioner>
         </BaseSelect.Portal>
       </BaseSelect.Root>
-      {showHint && hint && (
+      {!stable && showHint && chosen?.hint && (
         <Field.Description render={<span />} className="text-sm text-temp-ink-muted">
-          {hint}
+          {chosen.hint}
         </Field.Description>
       )}
-      <FieldIssues issues={issues} onFix={onFix} />
+      {!stable && <FieldIssues issues={issues} onFix={onFix} />}
     </Field.Root>
   );
 }
@@ -277,6 +403,8 @@ export function ProtoCheckbox({
   issues = [],
   onFix = () => {},
 }: ProtoCheckboxProps): ReactElement {
+  const stable = useContext(StableLayout);
+  const inlineIds = issues.length > 0 ? `${id}-issues` : undefined;
   return (
     <span className="flex flex-col gap-1">
       <label className="flex min-h-11 w-fit items-center gap-3">
@@ -285,13 +413,14 @@ export function ProtoCheckbox({
           type="checkbox"
           className="size-5"
           checked={checked}
-          aria-describedby={issues.length > 0 ? `${id}-issues` : undefined}
+          aria-describedby={stable ? issueIds(id, issues) : inlineIds}
           aria-invalid={issues.some((i) => i.severity === 'error') || undefined}
           onChange={(event) => onCheckedChange(event.target.checked)}
         />
         {label}
+        {stable && <IssueMark issues={issues} />}
       </label>
-      {issues.length > 0 && (
+      {!stable && issues.length > 0 && (
         <span id={`${id}-issues`} className="flex flex-col gap-1">
           {issues.map((issue) => (
             <IssueNote key={issue.code} issue={issue} onFix={onFix} />
