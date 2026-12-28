@@ -64,9 +64,29 @@ _Avoid_: Buchungsnummer, Laufnummer
 Ein Kalenderjahr mit seinem Land und seinen Steuereinstellungen, z. B. Umsatzsteuer-Regelung, Voranmeldungszeitraum und Brutto- oder Nettosystem. Welche Einstellungen es gibt und wie das Jahr ausgewertet wird, hängt von seinem Land ab; ein Jahr kann auch ohne Steuerauswertung sein. Ein neues Wirtschaftsjahr übernimmt Land und Einstellungen des Vorjahres.
 _Avoid_: Geschäftsjahr, Steuerjahr, Fiscal Year
 
+**Meldung**:
+Eine Erklärung an die Finanzverwaltung für genau ein Wirtschaftsjahr und einen Zeitraum darin, z. B. eine Umsatzsteuer-Voranmeldung für ein Quartal oder die Einkommensteuererklärung. Welche Meldungen es gibt, hängt vom Land und den Einstellungen des Wirtschaftsjahres ab. Der User hält fest, wann er sie abgegeben hat; Änderungen an Daten einer abgegebenen Meldung sind erlaubt, werden aber gewarnt.
+_Avoid_: Abgabe, Steuererklärung (für alle Arten), Filing, Einreichung
+
+**Verlauf**:
+Die Liste aller Änderungen an einer Einnahme, Ausgabe, einem Anlagegut, Beleg oder Wirtschaftsjahr: wann was angelegt, geändert, gelöscht oder wiederhergestellt wurde, mit altem und neuem Wert. Der ursprüngliche Inhalt bleibt so ersichtlich.
+_Avoid_: Historie, Log, Audit-Trail, Änderungsprotokoll
+
 **Steuerart**:
-Die umsatzsteuerliche Behandlung einer Rechnung, eines Angebots, einer Einnahme oder einer Ausgabe, z. B. steuerpflichtig, Kleinunternehmer, Reverse Charge oder nicht steuerbar. Welche Steuerarten es gibt, hängt vom Land ab; der Steuersatz steht daneben.
-_Avoid_: Steuerkonto, Steuerschlüssel, Steuermodus
+Die umsatzsteuerliche Behandlung einer Rechnung, eines Angebots, einer Einnahme oder einer Ausgabe, z. B. steuerpflichtig, Kleinunternehmer, Reverse Charge, innergemeinschaftlicher Erwerb, ohne Vorsteuer oder nicht steuerbar. Welche Steuerarten es gibt, hängt vom Land ab; der Steuersatz steht daneben.
+_Avoid_: Steuerkonto, Steuerschlüssel, Steuermodus, Steuerklasse
+
+**Reverse Charge**:
+Steuerart für eine Dienstleistung eines ausländischen Unternehmers: Die Rechnung weist keine Steuer aus, die Steuer schuldet der Empfänger zum Satz seines Landes. Gilt auch für Kleinunternehmer, die sie dann ohne Vorsteuerabzug schulden. Nicht für Waren.
+_Avoid_: Steuerschuldumkehr (nur im Gesetzestext), Übergang der Steuerschuld
+
+**Innergemeinschaftlicher Erwerb**:
+Steuerart für Waren von einem Unternehmer aus einem anderen EU-Staat: Die Rechnung weist keine Steuer aus, der Empfänger schuldet die Erwerbsteuer zum Satz seines Landes. Kein Reverse Charge, auch wenn es ähnlich aussieht.
+_Avoid_: igE (nur als Code), EU-Einkauf
+
+**Steuerschuld**:
+Umsatzsteuer, die der Unternehmer ans Finanzamt schuldet, z. B. aus Reverse Charge oder innergemeinschaftlichem Erwerb. Sie wird aus den Einnahmen und Ausgaben berechnet, nicht als eigene Ausgabe erfasst; erfasst wird nur die Zahlung ans Finanzamt.
+_Avoid_: Zahllast (nur für den Saldo einer Voranmeldung)
 
 **Steuerhinweis**:
 Der Pflichttext zur Steuerart auf einer Rechnung oder einem Angebot, z. B. der Kleinunternehmerhinweis. Er wird vorbefüllt und ist editierbar; er ist kein Teil der Notes.
@@ -115,6 +135,10 @@ _Avoid_: Line Item, Rechnungsposten
 **Abgerechnet**:
 Zustand eines Time Entries oder einer Ausgabe, die zu einer Position gehört. Er ist gesperrt, bis die Position gelöscht wird. Im Code und in der API: invoiced.
 _Avoid_: verrechnet, gebucht, Billed (verwechselbar mit Billable)
+
+**Gelöscht**:
+Der Zustand einer Einnahme, Ausgabe, eines Anlageguts oder Belegs, der aus Listen, Reports und Steuerauswertungen verschwindet, aber aufbewahrt bleibt und sich wiederherstellen lässt. Erst „endgültig löschen“ entfernt ihn samt Dateien. Eine gelöschte Belegnummer bleibt vergeben.
+_Avoid_: Archiviert (bleibt in Reports), entfernt, verworfen
 
 **Archived**:
 Der Zustand eines Customers, Projects oder Tasks, der aus Auswahllisten verschwindet und in Reports erhalten bleibt.

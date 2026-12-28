@@ -19,7 +19,7 @@ Eine umsetzbare Spec, mit der Dreck für Österreich eine vollständige Einnahme
   - Einnahme ist ein neues Konzept für alle Zuflüsse; „als bezahlt markieren“ erzeugt die Einnahme einer Rechnung (gesperrt, verknüpft). Es zählt das Zahlungsdatum.
   - Betrag brutto oder netto eingebbar, die übrigen Felder (Steuer, Betrieblicher Anteil) rechnen live mit; ein Steuersatz pro Ausgabe.
   - Anlagegüter mit AfA und Anlagenverzeichnis sind in Scope (UI als Unterpunkt von „Ausgaben“).
-  - Reverse Charge und steuerfreie Auslandsleistungen sind in Scope (Steuerart neben Satz).
+  - Reverse Charge, innergemeinschaftlicher Erwerb und steuerfreie Auslandsleistungen sind in Scope (Steuerart neben Satz).
   - Belege im Filesystem unter dem bestehenden Volume `/data`, Ordner nach Jahr/Monat, durchnummeriert.
   - Ergebnisse: Bildschirm zum Abtippen in FinanzOnline + CSV für den Steuerberater.
   - Rechnung bekommt Steuerart und automatischen, überschreibbaren Hinweis (z. B. Kleinunternehmer); Customer bekommt UID.
@@ -40,15 +40,13 @@ Eine umsetzbare Spec, mit der Dreck für Österreich eine vollständige Einnahme
 - [Prototyp: Formular für Ausgaben und Einnahmen](issues/07-ausgaben-formular-prototyp.md): Variante B (Beleg links, Positionen rechts); Felder springen nie, Hinweise im Popover, Issues am Ende der Position; Brutto/Netto-Schalter, Steuer berechnet bis überschrieben; `assess` bietet nur zur Kategorie passende Steuerarten; Pflichtfelder erst beim Speichern, Regeln live; Nutzungsdauer nicht raten.
 - [Österreich: Steuerarten je Kategorie, GWG-Grenze, Vorsteuer bei Bewirtung](issues/11-at-steuerarten-je-kategorie.md): Reverse Charge nur für Leistungen, Waren aus der EU = innergemeinschaftlicher Erwerb; Kleinunternehmer schulden Reverse Charge; GWG netto bei Vorsteuerabzug, sonst brutto, vor Betrieblichem Anteil; Bewirtung 50 % mit voller Vorsteuer; Restaurant Speisen 10 %, Getränke 20 %.
 - [Migration bestehender Ausgaben und bezahlter Rechnungen](issues/08-migration-bestand.md): Land gehört zum Wirtschaftsjahr, Bestand wird `none`; Ausgaben brutto ohne Steuer und Kategorie; bezahlte Rechnungen bekommen ihre Einnahme als Snapshot; Rechnungen `standard` mit Leistungsdatum `periodTo ?? issueDate`; fremde Steuerart-Codes auf gesperrten Datensätzen per Issue mit `fix` neu zuordenbar.
+- [Aufbewahrung, Löschen und Änderungsprotokoll](issues/10-aufbewahrung-loeschen-protokoll.md): Soft-Delete mit Papierkorb, Dateien bleiben, „endgültig löschen“ mit Fristwarnung; `change_log` als Verlauf (alt → neu, `source`) für Einnahme/Ausgabe/Anlagegut/Beleg/Wirtschaftsjahr; Meldungen (U30/U1/E1a) vom `TaxService`, `filedAt` manuell, Änderungen daran nur gewarnt; Backup bleibt nur DB.
+- [Steuerarten für Wareneinkauf aus dem Ausland, Reverse Charge für Kleinunternehmer](issues/12-steuerarten-ausland-kleinunternehmer.md): eigene Steuerart `igE` neben Reverse Charge, beide mit Satz, Datum `igE` spätestens 15. des Folgemonats; Tabelle Kategorie → Steuerarten fix (Reisekosten eine Kategorie); Kleinunternehmer sehen Reverse Charge/`igE`, Steuerschuld nur berechnet, Zahlung als USt-Zahlung, U1 Pflicht; GWG netto + nicht abziehbare Vorsteuer; Vorbelegung per Fuzzy-Combobox auf der Beschreibung.
+- [Report-Seiten und Dashboard der Einnahmen-Ausgaben-Rechnung](issues/13-report-seiten-und-dashboard.md): eine Seite je Wirtschaftsjahr; Zeitleiste der Voranmeldungszeiträume mit Meldungen als Navigation, U1/E1a am Jahresende, links ältester offener Betrag + Gewinn + KU-Grenze (Warnung ab 80 %); darunter Issues und Kennzahl-Liste zum Abtippen mit Drill-down in der Zeile; CSV ausgelagert.
 
 ## Not yet specified
 
-- **Anlagenverzeichnis im Detail**: Ausscheiden (Verkauf, Entnahme, Verlust), Restbuchwert, Anlagegüter aus Vorjahren vor Dreck-Nutzung nacherfassen.
-- **Zahlungsdetails von Einnahmen**: Teilzahlungen, Skonto, Bankspesen, Rücküberweisungen; ob eine Rechnung mehrere Einnahmen haben kann.
-- **Report-Seiten**: Aufbau der Seiten für E1a, U1 und U30, Navigation, Zeitraumwahl, CSV-Spalten je Report. Das Interface liefert generische Sections/Lines mit `sourceIds` und Periodentyp; offen sind Darstellung, Drill-down und CSV-Format.
-- **Bestehende Reports und Budgets**: wie Ausgaben ohne Project und der neue Netto-/Bruttobezug in Report und Budget einfließen (Report rechnet heute mit `amountMinor` ohne Steuerbezug).
-- **Onboarding und Settings-UI**: wo Land, Wirtschaftsjahr-Einstellungen (vom `TaxService` geliefert) und Steuerhinweise gesetzt werden; wo Banner „neues Wirtschaftsjahr prüfen“ und Warnungen zur Kleinunternehmergrenze erscheinen; Steuerart-Auswahl im Rechnungsformular. Gesetzt: Land `none | AT` des ersten Wirtschaftsjahres im Onboarding (Default `none`), danach je Jahr änderbar (Sperre weg von AT, Warnung bei Abweichung vom Vorjahr); Wirtschaftsjahr-Felder über generischen Renderer; offen ist, wo `evaluate`-Issues nach dem Schreiben erscheinen.
-- **Doku und Backup-Hinweis**: `docs/` für Nutzer, Hinweis, dass `/data/belege` vom Host gesichert werden muss; bestehender Backup-Endpoint vs. Belegdateien.
+- **Doku und Backup-Hinweis**: `docs/` für Nutzer, Hinweis, dass `/data/belege` vom Host gesichert werden muss (gesetzt: `GET /backup` bleibt nur DB), Papierkorb und Aufbewahrungsfrist erklären.
 
 ## Out of scope
 
@@ -63,4 +61,5 @@ Eine umsetzbare Spec, mit der Dreck für Österreich eine vollständige Einnahme
 - Verteilung von Vorauszahlungen über mehrere Jahre (§ 4 Abs. 6 EStG): selten, Workaround über geteilte Ausgaben; entschieden in [Datenmodell](issues/05-datenmodell-einnahme-ausgabe.md).
 - Lieferantenfelder und Lieferanten-Rechnungsnummer an der Ausgabe: Beschreibung und Beleg genügen.
 - Anlagegut aus mehreren Zahlungen (Anzahlung + Rest).
+- Einfuhr aus dem Drittland (Einfuhrumsatzsteuer, KZ 061/083): bei Solo-Selbstständigen kaum relevant, Betrag kommt vom Zoll und nicht aus der Lieferantenrechnung; Lieferantenrechnung als „ohne Vorsteuer“, entschieden in [Steuerarten für Wareneinkauf aus dem Ausland, Reverse Charge für Kleinunternehmer](issues/12-steuerarten-ausland-kleinunternehmer.md).
 - MCP-Server für Agenten: später; das Interface ist schon darauf ausgelegt, entschieden in [Interface des TaxService](issues/06-taxservice-interface.md).
