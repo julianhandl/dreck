@@ -12,6 +12,8 @@ import { Pill } from '@/ui/Pill';
 import { QueryView } from '@/ui/QueryView';
 import { Select } from '@/ui/Select';
 import { StatCard } from '@/ui/StatCard';
+import { ReportsPrototype } from './prototype/ReportsPrototype';
+import { usePrototypeParams } from './prototype/usePrototypeParams';
 import { useReportsPage } from './useReportsPage';
 
 const TH = 'px-4 py-3 text-right font-normal whitespace-nowrap';
@@ -24,6 +26,15 @@ const DATE_INPUT = 'min-h-11 rounded-temp-control border border-temp-border bg-t
  * @example <Route path="reports" element={<ReportsPage />} />
  */
 export function ReportsPage(): ReactElement {
+  // PROTOTYP Ticket 13: nur mit ?variant= und außerhalb von Production
+  const prototype = usePrototypeParams();
+  if (prototype.variant) {
+    return <ReportsPrototype params={{ ...prototype, variant: prototype.variant }} />;
+  }
+  return <ReportScreen />;
+}
+
+function ReportScreen(): ReactElement {
   const { language, messages } = useI18n();
   const { currency } = useSettings();
   const page = useReportsPage();
