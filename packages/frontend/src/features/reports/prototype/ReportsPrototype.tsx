@@ -6,11 +6,12 @@ import type { PrototypeParams, Variant } from './usePrototypeParams';
 import { VariantA } from './VariantA';
 import { VariantB } from './VariantB';
 import { VariantC } from './VariantC';
+import { VariantD } from './VariantD';
 
-const COMPONENTS = { A: VariantA, B: VariantB, C: VariantC };
+const COMPONENTS = { A: VariantA, B: VariantB, C: VariantC, D: VariantD };
 
 /**
- * Rahmen der drei Prototyp-Varianten samt Umschaltleiste.
+ * Rahmen der Prototyp-Varianten samt Umschaltleiste.
  * @example <ReportsPrototype params={params} />
  */
 export function ReportsPrototype({

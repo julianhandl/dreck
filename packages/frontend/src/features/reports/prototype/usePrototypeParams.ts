@@ -6,6 +6,7 @@ export const VARIANTS = [
   { key: 'A', name: 'Kacheln + Tabs' },
   { key: 'B', name: 'Jahres-Zeitleiste' },
   { key: 'C', name: 'Formular-Spiegel' },
+  { key: 'D', name: 'Zeitleiste + Kennzahl-Liste' },
 ] as const;
 export type Variant = (typeof VARIANTS)[number]['key'];
 
@@ -24,7 +25,7 @@ export type PrototypeParams = {
   update: (changes: Record<string, string>) => void;
 };
 
-/** `?variant=A|B|C&scenario=at|at-ku|none&year=2025|2026` */
+/** `?variant=A|B|C|D&scenario=at|at-ku|none&year=2025|2026` */
 export function usePrototypeParams(): PrototypeParams {
   const [params, setParams] = useSearchParams();
   const raw = params.get('variant')?.toUpperCase();
